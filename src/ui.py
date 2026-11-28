@@ -758,12 +758,16 @@ class BibliotecaApp:
             except ValueError:
                 messagebox.showerror("Erro", "Data inválida. Use DD/MM/AAAA.", parent=dlg)
                 return
+            anteriores = {chave: rec[chave] for chave in
+                          ("nome", "cpf", "telefone", "livro", "data_emprestimo")}
             rec["nome"]            = nome
             rec["cpf"]             = cpf
             rec["telefone"]        = telefone
             rec["livro"]           = livro
             rec["data_emprestimo"] = data_emp
-            write_records(self.records)
+            if not self._persistir():
+                rec.update(anteriores)
+                return
             dlg.destroy()
             self._load_tree()
 
@@ -952,6 +956,23 @@ class BibliotecaApp:
         try:    return is_expired(parse_date(rec["data_emprestimo"]))
         except: return False
 
+    # ── Gravação ─────────────────────────────────────────────────────────────
+
+    def _persistir(self):
+        """Grava no CSV; se o arquivo estiver travado, avisa sem derrubar o app."""
+        try:
+            write_records(self.records)
+            return True
+        except OSError as exc:
+            messagebox.showerror(
+                "Não foi possível salvar",
+                "Os dados não foram gravados.\n\n"
+                "Se o arquivo data/emprestimos.csv estiver aberto no Excel ou "
+                "em outro programa, feche-o e tente de novo.\n\n"
+                f"Detalhe: {exc}",
+                parent=self.root)
+            return False
+
     # ── CRUD ─────────────────────────────────────────────────────────────────
 
     def add_record(self):
@@ -987,7 +1008,10 @@ class BibliotecaApp:
         self.records.append({"nome": nome, "cpf": cpf, "telefone": telefone,
                              "livro": livro, "data_emprestimo": data_emp,
                              "devolvido": False, "data_devolucao": ""})
-        write_records(self.records)
+        if not self._persistir():
+            self.records.pop()
+            self._load_tree()
+            return
         self._load_tree()
         new_iid = str(len(self.records) - 1)
         self.tree.see(new_iid)
@@ -1003,8 +1027,11 @@ class BibliotecaApp:
             return
         idx = int(sel[0])
         if 0 <= idx < len(self.records):
-            self.records.pop(idx)
-            write_records(self.records)
+            removido = self.records.pop(idx)
+            if not self._persistir():
+                self.records.insert(idx, removido)
+                self._load_tree()
+                return
             self._load_tree()
 
     def reload_records(self):
@@ -1027,7 +1054,11 @@ class BibliotecaApp:
             return
         rec["devolvido"]     = True
         rec["data_devolucao"] = format_date(date.today())
-        write_records(self.records)
+        if not self._persistir():
+            rec["devolvido"]     = False
+            rec["data_devolucao"] = ""
+            self._load_tree()
+            return
         self._load_tree()
 
     # ── Busca e filtros ───────────────────────────────────────────────────────
@@ -1099,6 +1130,17 @@ class BibliotecaApp:
     # ── Exportar ──────────────────────────────────────────────────────────────
 
     def _export(self):
+        try:
+            self._exportar()
+        except OSError as exc:
+            messagebox.showerror(
+                "Não foi possível exportar",
+                f"O relatório não foi salvo.\n\n"
+                f"Se o arquivo estiver aberto em outro programa, feche-o.\n\n"
+                f"Detalhe: {exc}",
+                parent=self.root)
+
+    def _exportar(self):
         path = filedialog.asksaveasfilename(
             defaultextension=".txt",
             filetypes=[("Texto", "*.txt"), ("CSV", "*.csv")],
