@@ -21,7 +21,9 @@ Um caderno de empréstimos que se organiza sozinho: você anota quem levou qual 
 - **Cadastro de empréstimo** com nome, CPF, telefone, livro e data — com máscara e validação de CPF (dígito verificador).
 - **Prazos automáticos**: passados os dias configurados, o empréstimo aparece como *Expirado* e o app avisa na abertura.
 - **Devolução em um clique**, com a data gravada no registro.
-- **Busca** por nome, CPF, telefone ou livro e **filtros** por Em aberto, Expirados e Devolvidos.
+- **Busca** por nome, CPF, telefone ou livro, com contador de quantos registros estão visíveis, e **filtros** por Em aberto, Expirados e Devolvidos.
+- **Resumo sempre à vista**: quantos empréstimos existem, quantos estão em aberto, quantos expiraram e quantos já foram devolvidos.
+- **Confirmações discretas**: a última ação aparece no rodapé por alguns segundos, sem abrir outra janela.
 - **Ordenação** por qualquer coluna, clicando no cabeçalho.
 - **Edição** com duplo clique e menu de contexto (botão direito).
 - **Exportação** de relatório em `.txt` ou `.csv`, respeitando o filtro atual.
@@ -34,6 +36,8 @@ Um caderno de empréstimos que se organiza sozinho: você anota quem levou qual 
 | --- | --- |
 | `Enter` (no campo Data) | Adicionar empréstimo |
 | `Ctrl+F` | Ir para a busca |
+| `Ctrl+N` | Ir para o formulário de novo empréstimo |
+| `Ctrl+E` | Editar o registro selecionado |
 | `Esc` | Limpar a busca |
 | `F5` | Recarregar os dados do disco |
 | `Delete` | Excluir o registro selecionado |
@@ -75,6 +79,13 @@ nome,cpf,telefone,livro,data_emprestimo,devolvido,data_devolucao
 As datas ficam em `DD/MM/AAAA`, `devolvido` é `1`/`0` e o arquivo é gravado em **UTF-8 com BOM**, para os acentos abrirem certos no Excel.
 
 O prazo padrão é de **15 dias** e pode ser alterado em **Configurações** (sem reiniciar).
+
+Para rodar com outra pasta de dados (útil em testes e capturas de tela), defina `FLOCA_DATA_DIR`:
+
+```bash
+set FLOCA_DATA_DIR=C:\caminho\para\os\dados
+python src/biblioteca_tk.py
+```
 
 ## Gerar o executável
 

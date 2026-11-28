@@ -34,10 +34,15 @@ TH_BG      = "#f1f5f9"
 TH_FG      = "#0f172a"
 SHADOW     = "#d5dde7"
 FLASH_OK   = "#d1fae5"
+ROW_HOVER  = "#f6faf9"
+PILL_BG    = "#5b1f1f"
+PILL_FG    = "#fecaca"
+STATUS_FG  = "#64748b"
 
 CHIP_TOTAL_BG = SURFACE;  CHIP_TOTAL_FG = TEXT;      CHIP_TOTAL_BD = BORDER
 CHIP_OPEN_BG  = "#eff6ff"; CHIP_OPEN_FG  = "#1d4ed8"; CHIP_OPEN_BD  = "#bfdbfe"
 CHIP_EXP_BG   = "#fef2f2"; CHIP_EXP_FG   = "#dc2626"; CHIP_EXP_BD   = "#fecaca"
+CHIP_DONE_BG  = "#f0fdf4"; CHIP_DONE_FG  = "#15803d"; CHIP_DONE_BD  = "#bbf7d0"
 
 _COL_LABELS = {
     "nome":      "Nome",
@@ -321,13 +326,43 @@ class StatChip(tk.Canvas):
         self._draw()
 
 
+class HeaderPill(tk.Canvas):
+    """Aviso compacto do cabeçalho (ex.: 2 em atraso)."""
+
+    def __init__(self, parent, bg=PILL_BG, fg=PILL_FG, **kw):
+        kw.setdefault("height", 26)
+        kw.setdefault("width", 120)
+        super().__init__(parent, highlightthickness=0, bd=0, bg=HDR_BG, **kw)
+        self._bg    = bg
+        self._fg    = fg
+        self._texto = ""
+        self.bind("<Configure>", lambda e: self._draw())
+
+    def _draw(self):
+        self.delete("all")
+        w = max(self.winfo_width(), 1)
+        h = max(self.winfo_height(), 1)
+        if not self._texto:
+            return
+        _round_rect(self, 0, 0, w - 1, h - 1, h // 2, fill=self._bg, outline="")
+        self.create_oval(10, h // 2 - 3, 16, h // 2 + 3, fill=self._fg, outline="")
+        self.create_text(22, h // 2, text=self._texto, fill=self._fg,
+                         font=("Segoe UI", 9, "bold"), anchor="w")
+
+    def set_text(self, texto):
+        self._texto = texto
+        fnt = tkfont.Font(family="Segoe UI", size=9, weight="bold")
+        self.configure(width=fnt.measure(texto) + 34)
+        self._draw()
+
+
 # ── Aplicação ────────────────────────────────────────────────────────────────
 
 class BibliotecaApp:
     def __init__(self, root):
         self.root          = root
         self.root.title("Biblioteca Floca")
-        self.root.minsize(980, 620)
+        self.root.minsize(1020, 700)
         self.records       = read_records()
         self._sort_col     = None
         self._sort_reverse = False
@@ -344,7 +379,7 @@ class BibliotecaApp:
 
     def _center_window(self):
         self.root.update_idletasks()
-        w, h = 1120, 720
+        w, h = 1180, 810
         sw = self.root.winfo_screenwidth()
         sh = self.root.winfo_screenheight()
         self.root.geometry(f"{w}x{h}+{(sw-w)//2}+{(sh-h)//2}")
@@ -368,13 +403,13 @@ class BibliotecaApp:
         style.configure("TFrame", background=BG)
         style.configure("TLabel", background=BG, font=("Segoe UI", 10), foreground=TEXT)
         style.configure("Treeview",
-                        font=("Segoe UI", 10), rowheight=36,
+                        font=("Segoe UI", 10), rowheight=38,
                         background=SURFACE, fieldbackground=SURFACE,
                         foreground=TEXT, borderwidth=0, relief="flat")
         style.configure("Treeview.Heading",
                         font=("Segoe UI", 9, "bold"),
                         background=TH_BG, foreground=TH_FG,
-                        relief="flat", padding=(8, 11))
+                        relief="flat", padding=(10, 12))
         style.map("Treeview",
                   background=[("selected", ACCENT)],
                   foreground=[("selected", "white")])
@@ -428,9 +463,9 @@ class BibliotecaApp:
         tk.Label(titles, text="Gestão de empréstimos", bg=HDR_BG, fg="#8fd0c0",
                  font=("Segoe UI", 9)).pack(anchor="w")
 
-        self._hdr_exp_lbl = tk.Label(hdr, text="", bg=HDR_BG, fg="#fca5a5",
-                                     font=("Segoe UI", 9, "bold"))
-        self._hdr_exp_lbl.grid(row=0, column=1, sticky="w", padx=8)
+        self._pill_atraso = HeaderPill(hdr)
+        self._pill_atraso.grid(row=0, column=1, sticky="w", padx=10)
+        self._pill_atraso.grid_remove()
 
         right = tk.Frame(hdr, bg=HDR_BG)
         right.grid(row=0, column=2, sticky="e", padx=(0, 14), pady=10)
@@ -498,15 +533,24 @@ class BibliotecaApp:
                                                   padx=(0,6), pady=(0,2))
         self.data_var = tk.StringVar(value=format_date(date.today()))
         self.data_var.trace_add("write", self._mask_data)
-        self._data_entry = FocusEntry(inn, textvariable=self.data_var, width=16)
-        self._data_entry.grid(row=3, column=0, sticky="w", pady=(0,4))
+        data_row = tk.Frame(inn, bg=SURFACE)
+        data_row.grid(row=3, column=0, sticky="w", pady=(0, 4))
+        self._data_entry = FocusEntry(data_row, textvariable=self.data_var, width=14)
+        self._data_entry.pack(side="left")
         self._data_entry.bind("<Return>", lambda _: self.add_record())
+
+        b_hoje = RoundedButton(data_row, text="Hoje", command=self._set_hoje,
+                               bg=ACCENT_L, fg=ACCENT, hover_bg="#d5ebe4",
+                               radius=7, font_spec=("Segoe UI", 9),
+                               pad_x=10, pad_y=5)
+        b_hoje.pack(side="left", padx=(8, 0))
+        Tooltip(b_hoje, "Usar a data de hoje")
 
         tk.Frame(inn, bg=BORDER, height=1).grid(
             row=4, column=0, columnspan=4, sticky="ew", pady=(4, 10))
 
         btns = tk.Frame(inn, bg=SURFACE)
-        btns.grid(row=5, column=0, columnspan=4, sticky="w", pady=(0, 2))
+        btns.grid(row=5, column=0, columnspan=4, sticky="ew", pady=(0, 2))
 
         b_add = RoundedButton(btns, text="Adicionar", command=self.add_record,
                               bg=ACCENT, fg="white", hover_bg=ACCENT_H)
@@ -524,6 +568,14 @@ class BibliotecaApp:
                               bg=BTN_RED, fg="white", hover_bg=BTN_RED_H)
         b_del.pack(side="left", padx=(10, 0))
         Tooltip(b_del, "Deletar registro selecionado (Delete)")
+
+        b_limpar = RoundedButton(btns, text="Limpar campos",
+                                 command=self._clear_inputs,
+                                 bg=BG, fg=TEXT2, hover_bg="#e6ecf3",
+                                 radius=7, font_spec=("Segoe UI", 9),
+                                 pad_x=12, pad_y=5)
+        b_limpar.pack(side="right")
+        Tooltip(b_limpar, "Limpar os campos do formulário")
 
     def _build_search(self, parent):
         card = RoundedCard(parent, radius=10, auto_height=True)
@@ -545,6 +597,10 @@ class BibliotecaApp:
                                radius=7)
         b_clr.grid(row=0, column=2, pady=6)
         Tooltip(b_clr, "Limpar busca (Esc)")
+
+        self._count_lbl = tk.Label(inn, text="", bg=SURFACE, fg=TEXT2,
+                                   font=("Segoe UI", 9))
+        self._count_lbl.grid(row=0, column=3, sticky="e", padx=(10, 2))
 
     def _build_tree(self, parent):
         card = RoundedCard(parent, title="Empréstimos")
@@ -605,34 +661,57 @@ class BibliotecaApp:
         self.tree.bind("<Return>",   lambda e: self._edit_selected())
 
         # ── Estado vazio ─────────────────────────────────────────────────
-        self._empty_lbl = tk.Label(
-            inn, text="Nenhum empréstimo encontrado.",
-            bg=SURFACE, fg=TEXT2, font=("Segoe UI", 12))
+        self._empty_box = tk.Frame(inn, bg=SURFACE)
+        tk.Label(self._empty_box, text="Nenhum empréstimo encontrado",
+                 bg=SURFACE, fg=TEXT, font=("Segoe UI", 13, "bold")).pack()
+        self._empty_hint = tk.Label(
+            self._empty_box, text="Cadastre o primeiro empréstimo no formulário acima.",
+            bg=SURFACE, fg=TEXT2, font=("Segoe UI", 9))
+        self._empty_hint.pack(pady=(6, 0))
 
     def _build_statsbar(self, parent):
         bar = tk.Frame(parent, bg=BG)
-        bar.grid(row=3, column=0, sticky="w", pady=(10, 0))
-        self.chip_total  = StatChip(bar, "Total",
+        bar.grid(row=3, column=0, sticky="ew", pady=(10, 0))
+        bar.columnconfigure(0, weight=1)
+
+        chips = tk.Frame(bar, bg=BG)
+        chips.grid(row=0, column=0, sticky="w")
+
+        self.chip_total  = StatChip(chips, "Total",
                                     bg=CHIP_TOTAL_BG, fg=CHIP_TOTAL_FG,
                                     border=CHIP_TOTAL_BD)
-        self.chip_aberto = StatChip(bar, "Em aberto",
+        self.chip_aberto = StatChip(chips, "Em aberto",
                                     bg=CHIP_OPEN_BG, fg=CHIP_OPEN_FG,
                                     border=CHIP_OPEN_BD)
-        self.chip_expir  = StatChip(bar, "Expirados",
+        self.chip_expir  = StatChip(chips, "Expirados",
                                     bg=CHIP_EXP_BG, fg=CHIP_EXP_FG,
                                     border=CHIP_EXP_BD)
-        for chip in (self.chip_total, self.chip_aberto, self.chip_expir):
+        self.chip_devolv = StatChip(chips, "Devolvidos",
+                                    bg=CHIP_DONE_BG, fg=CHIP_DONE_FG,
+                                    border=CHIP_DONE_BD)
+        for chip in (self.chip_total, self.chip_aberto,
+                     self.chip_expir, self.chip_devolv):
             chip.pack(side="left", padx=(0, 12))
+
+        self._status_lbl = tk.Label(bar, text="", bg=BG, fg=STATUS_FG,
+                                    font=("Segoe UI", 9), anchor="e")
+        self._status_lbl.grid(row=0, column=1, sticky="e", padx=(12, 2))
 
     # ── Atalhos de teclado ───────────────────────────────────────────────────
 
     def _bind_shortcuts(self):
         self.root.bind("<Control-f>", lambda e: self._focus_search())
+        self.root.bind("<Control-n>", lambda e: self._focus_form())
+        self.root.bind("<Control-e>", lambda e: self._edit_selected())
         self.root.bind("<F5>",        lambda e: self.reload_records())
         self.root.bind("<Escape>",    lambda e: self.clear_search())
 
     def _focus_search(self):
         self._search_entry.focus_set()
+        return "break"
+
+    def _focus_form(self):
+        self.nome_entry.focus_set()
         return "break"
 
     # ── Helpers ──────────────────────────────────────────────────────────────
@@ -647,6 +726,16 @@ class BibliotecaApp:
             except tk.TclError: pass
             self.nome_entry.focus_set()
         self.root.after(150, _focus)
+
+    def _flash_status(self, texto):
+        """Mostra uma confirmação curta no rodapé, sem abrir diálogo."""
+        self._status_lbl.config(text=texto)
+        self.root.after(5000, lambda: self._status_lbl.config(text="")
+                        if self._status_lbl.cget("text") == texto else None)
+
+    def _set_hoje(self):
+        self.data_var.set(format_date(date.today()))
+        self._data_entry.focus_set()
 
     def _flash_row(self, iid):
         if not self.tree.exists(iid):
@@ -906,9 +995,14 @@ class BibliotecaApp:
 
         # Estado vazio
         if self.tree.get_children():
-            self._empty_lbl.place_forget()
+            self._empty_box.place_forget()
         else:
-            self._empty_lbl.place(relx=0.5, rely=0.5, anchor="center")
+            filtrando = bool(self.search_var.get().strip()) or self._status_filter != "todos"
+            self._empty_hint.config(
+                text="Ajuste a busca ou o filtro de status."
+                if filtrando else
+                "Cadastre o primeiro empréstimo no formulário acima.")
+            self._empty_box.place(relx=0.5, rely=0.5, anchor="center")
 
         self._update_stats()
 
@@ -924,14 +1018,21 @@ class BibliotecaApp:
                     expirados += 1
             except ValueError:
                 pass
+        devolvidos = sum(1 for rec in self.records if rec.get("devolvido"))
         self.chip_total.set_value(total)
         self.chip_aberto.set_value(aberto)
         self.chip_expir.set_value(expirados)
+        self.chip_devolv.set_value(devolvidos)
         if expirados > 0:
             s = "s" if expirados != 1 else ""
-            self._hdr_exp_lbl.config(text=f"  [{expirados} expirado{s}]")
+            self._pill_atraso.set_text(f"{expirados} em atraso")
+            self._pill_atraso.grid()
         else:
-            self._hdr_exp_lbl.config(text="")
+            self._pill_atraso.grid_remove()
+
+        self._count_lbl.config(
+            text=f"{len(self.tree.get_children())} de {total} "
+                 f"{'empréstimo' if total == 1 else 'empréstimos'}")
 
     # ── Notificação de expirados ──────────────────────────────────────────────
 
@@ -1016,6 +1117,7 @@ class BibliotecaApp:
         new_iid = str(len(self.records) - 1)
         self.tree.see(new_iid)
         self._flash_row(new_iid)
+        self._flash_status(f"Empréstimo de {nome} adicionado.")
         self._clear_inputs()
 
     def delete_record(self):
@@ -1033,10 +1135,12 @@ class BibliotecaApp:
                 self._load_tree()
                 return
             self._load_tree()
+            self._flash_status("Registro removido.")
 
     def reload_records(self):
         self.records = read_records()
         self._load_tree()
+        self._flash_status("Dados recarregados do disco.")
 
     def mark_returned(self):
         sel = self.tree.selection()
@@ -1060,6 +1164,7 @@ class BibliotecaApp:
             self._load_tree()
             return
         self._load_tree()
+        self._flash_status(f"Devolução de {rec['nome']} registrada.")
 
     # ── Busca e filtros ───────────────────────────────────────────────────────
 
@@ -1121,6 +1226,7 @@ class BibliotecaApp:
             cfg.save_settings(d)
             dlg.destroy()
             self._load_tree()
+            self._flash_status(f"Prazo atualizado para {d} dias.")
 
         RoundedButton(frm, text="Salvar", command=_save,
                       bg=ACCENT, fg="white", hover_bg=ACCENT_H).grid(
@@ -1175,6 +1281,7 @@ class BibliotecaApp:
                     f.write(f"Devol:   {rec.get('data_devolucao','') or '-'}\n")
                     f.write(f"Dias:    {dy}  |  Status: {st}\n")
                     f.write("-" * 40 + "\n")
+        self._flash_status("Relatório exportado.")
         messagebox.showinfo("Exportado", f"Arquivo salvo:\n{path}")
 
     def _compute_status_days(self, rec):

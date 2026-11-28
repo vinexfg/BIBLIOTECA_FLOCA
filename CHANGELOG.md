@@ -2,6 +2,10 @@
 
 ## 2026-11-28
 - Interface renovada: cabeçalho com logo e faixa em degradê, tabela mais legível.
+- Aviso de atraso virou um selo no cabeçalho, e o rodapé ganhou um cartão de devolvidos.
+- Formulário e busca reorganizados: botão "Hoje" ao lado da data, "Limpar campos" à direita e contador de resultados.
+- Mensagem discreta de confirmação no rodapé e novo estado vazio explicando o próximo passo.
+- Atalhos `Ctrl+N` e `Ctrl+E`, e a variável `FLOCA_DATA_DIR` para usar outra pasta de dados.
 - Empréstimos expiram em 15 dias por padrão (a configuração local saiu do versionamento).
 - CSV gravado em UTF-8 com BOM: acentos corretos ao abrir no Excel.
 - Janela nítida em telas com escala acima de 100%.

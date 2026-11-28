@@ -4,6 +4,10 @@ import sys
 
 
 def get_data_dir():
+    """FLOCA_DATA_DIR permite usar outra pasta de dados (testes e capturas)."""
+    override = os.environ.get("FLOCA_DATA_DIR")
+    if override:
+        return os.path.abspath(override)
     if getattr(sys, "frozen", False):
         base_dir = os.path.dirname(sys.executable)
         return os.path.join(base_dir, "data")
