@@ -10,49 +10,54 @@ from storage import read_records, write_records
 from validators import validate_cpf
 
 # ── Paleta ──────────────────────────────────────────────────────────────────
-BG         = "#eef1f6"
-SURFACE    = "#ffffff"
-BORDER     = "#dbe2ea"
-HDR_BG     = "#0b2a22"
-HDR_FG     = "#e8f6f2"
-HDR_BTN    = "#15463a"
-ACCENT     = "#0f766e"
-ACCENT_H   = "#0d9488"
-ACCENT_L   = "#e7f4f1"
-BTN_BLUE   = "#1d4ed8"
-BTN_BLUE_H = "#1e40af"
-BTN_RED    = "#dc2626"
-BTN_RED_H  = "#b91c1c"
-BTN_GRAY   = "#64748b"
-BTN_GRAY_H = "#475569"
-SUCCESS_FG = "#15803d"
-DANGER_FG  = "#b91c1c"
-TEXT       = "#0f172a"
-TEXT2      = "#64748b"
-ROW_ALT    = "#f7fafc"
-TH_BG      = "#f1f5f9"
-TH_FG      = "#0f172a"
-SHADOW     = "#d5dde7"
-FLASH_OK   = "#d1fae5"
-ROW_HOVER  = "#f6faf9"
-PILL_BG    = "#5b1f1f"
-PILL_FG    = "#fecaca"
-STATUS_FG  = "#64748b"
+BG            = "#f3f6f9"
+SURFACE       = "#ffffff"
+BORDER        = "#e2e8f0"
+BORDER_STRONG = "#cbd5e1"
+HDR_BG        = "#0b2a22"
+HDR_FG        = "#e8f6f2"
+HDR_BTN       = "#15463a"
+HDR_BTN_BD    = "#215c4c"
+ACCENT        = "#0f766e"
+ACCENT_H      = "#0d9488"
+ACCENT_L      = "#e7f4f1"
+BTN_BLUE      = "#1d4ed8"
+BTN_BLUE_H    = "#1e40af"
+BTN_RED       = "#dc2626"
+BTN_RED_H     = "#b91c1c"
+BTN_RED_BD    = "#f0b4b4"
+BTN_GRAY      = "#64748b"
+BTN_GRAY_H    = "#475569"
+SUCCESS_FG    = "#15803d"
+DANGER_FG     = "#b91c1c"
+TEXT          = "#0f172a"
+TEXT2         = "#64748b"
+TEXT3         = "#334155"
+PLACEHOLDER   = "#9aa8b8"
+ROW_ALT       = "#fafbfd"
+TH_BG         = "#f8fafc"
+TH_FG         = "#475569"
+SHADOW        = "#e6ebf2"
+FLASH_OK      = "#d1fae5"
+ROW_HOVER     = "#eef6f4"
+PILL_BG       = "#4a1a1a"
+PILL_FG       = "#fecaca"
+STATUS_FG     = "#64748b"
 
-CHIP_TOTAL_BG = SURFACE;  CHIP_TOTAL_FG = TEXT;      CHIP_TOTAL_BD = BORDER
-CHIP_OPEN_BG  = "#eff6ff"; CHIP_OPEN_FG  = "#1d4ed8"; CHIP_OPEN_BD  = "#bfdbfe"
-CHIP_EXP_BG   = "#fef2f2"; CHIP_EXP_FG   = "#dc2626"; CHIP_EXP_BD   = "#fecaca"
-CHIP_DONE_BG  = "#f0fdf4"; CHIP_DONE_FG  = "#15803d"; CHIP_DONE_BD  = "#bbf7d0"
+CHIP_TOTAL_FG = TEXT;      CHIP_TOTAL_BD = BORDER_STRONG
+CHIP_OPEN_FG  = BTN_BLUE;  CHIP_OPEN_BD  = "#3b82f6"
+CHIP_EXP_FG   = BTN_RED;   CHIP_EXP_BD   = "#ef4444"
+CHIP_DONE_FG  = SUCCESS_FG; CHIP_DONE_BD = "#22c55e"
 
 _COL_LABELS = {
     "nome":      "Nome",
     "cpf":       "CPF",
     "telefone":  "Telefone",
     "livro":     "Livro",
-    "data":      "Data empréstimo",
+    "data":      "Empréstimo",
     "devolucao": "Devolução",
     "dias":      "Dias",
-    "status":    "Status",
+    "status":    "Situação",
 }
 
 
@@ -103,17 +108,19 @@ class Tooltip:
 
 class RoundedButton(tk.Canvas):
     def __init__(self, parent, text, command=None,
-                 bg=ACCENT, fg="white", hover_bg=None, active_bg=None,
-                 radius=8, font_spec=("Segoe UI", 10),
+                 bg=ACCENT, fg="white", hover_bg=None, hover_fg=None,
+                 border=None, radius=8, font_spec=("Segoe UI", 10),
                  pad_x=14, pad_y=7, **kw):
-        self._bg     = bg
-        self._hover  = hover_bg  or _darken(bg, 0.88)
-        self._active = active_bg or _darken(bg, 0.72)
-        self._fg     = fg
-        self._r      = radius
-        self._cmd    = command
-        self._text   = text
-        self._cur    = bg
+        self._bg       = bg
+        self._hover    = hover_bg or _darken(bg, 0.9)
+        self._fg       = fg
+        self._hover_fg = hover_fg or fg
+        self._border   = border
+        self._r        = radius
+        self._cmd      = command
+        self._text     = text
+        self._cur      = bg
+        self._cur_fg   = fg
 
         fnt = tkfont.Font(family=font_spec[0], size=font_spec[1],
                           weight=font_spec[2] if len(font_spec) > 2 else "normal")
@@ -124,27 +131,28 @@ class RoundedButton(tk.Canvas):
 
         super().__init__(parent, highlightthickness=0, bd=0, cursor="hand2", **kw)
         self._fnt = fnt
-        self._draw(bg)
+        self._draw(bg, fg)
 
-        self.bind("<Configure>",       lambda e: self._draw(self._cur))
-        self.bind("<Enter>",           lambda e: self._draw(self._hover))
-        self.bind("<Leave>",           lambda e: self._draw(self._bg))
-        self.bind("<Button-1>",        lambda e: self._draw(self._active))
+        self.bind("<Configure>",       lambda e: self._draw(self._cur, self._cur_fg))
+        self.bind("<Enter>",           lambda e: self._draw(self._hover, self._hover_fg))
+        self.bind("<Leave>",           lambda e: self._draw(self._bg, self._fg))
+        self.bind("<Button-1>",        lambda e: self._draw(_darken(self._hover, 0.92),
+                                                            self._hover_fg))
         self.bind("<ButtonRelease-1>", lambda e: self._release())
 
-    def _draw(self, color):
-        self._cur = color
+    def _draw(self, color, fg=None):
+        self._cur    = color
+        self._cur_fg = fg or self._fg
         self.delete("all")
         w = max(self.winfo_width(),  1)
         h = max(self.winfo_height(), 1)
-        _round_rect(self, 1, 2, w + 1, h + 1, self._r,
-                    fill=_darken(color, 0.65), outline="")
-        _round_rect(self, 0, 0, w, h, self._r, fill=color, outline="")
+        _round_rect(self, 0, 0, w, h, self._r, fill=color,
+                    outline=self._border or "", width=1)
         self.create_text(w // 2, h // 2, text=self._text,
-                         fill=self._fg, font=self._fnt, anchor="center")
+                         fill=self._cur_fg, font=self._fnt, anchor="center")
 
     def _release(self):
-        self._draw(self._hover)
+        self._draw(self._hover, self._hover_fg)
         if self._cmd:
             self._cmd()
 
@@ -156,9 +164,12 @@ class RoundedButton(tk.Canvas):
             self._bg  = kw.pop("bg")
             self._cur = self._bg
             changed   = True
+        if "fg" in kw:
+            self._fg = kw.pop("fg")
+            changed  = True
         super().configure(**kw)
         if changed:
-            self._draw(self._cur)
+            self._draw(self._cur, self._fg)
 
     config = configure
 
@@ -167,9 +178,9 @@ class FilterTab(tk.Canvas):
     """Botão de filtro em estilo pill — ativo ou inativo."""
     def __init__(self, parent, text, command, **kw):
         fnt = tkfont.Font(family="Segoe UI", size=9)
-        w   = fnt.measure(text) + 26
+        w   = fnt.measure(text) + 28
         kw.setdefault("width", w)
-        kw.setdefault("height", 28)
+        kw.setdefault("height", 30)
         super().__init__(parent, highlightthickness=0, bd=0,
                          cursor="hand2", **kw)
         self._text     = text
@@ -192,12 +203,13 @@ class FilterTab(tk.Canvas):
         w = max(self.winfo_width(),  1)
         h = max(self.winfo_height(), 1)
         if self._active:
-            _round_rect(self, 0, 0, w, h, 6, fill=ACCENT, outline="")
+            _round_rect(self, 0, 0, w, h, 7, fill=ACCENT, outline="")
             fg = "white"
         else:
-            bg = BG if self._hovering else SURFACE
-            _round_rect(self, 0, 0, w, h, 6, fill=bg, outline=BORDER, width=1)
-            fg = TEXT if self._hovering else TEXT2
+            _round_rect(self, 0, 0, w, h, 7,
+                        fill=SURFACE if not self._hovering else "#f1f5f9",
+                        outline=BORDER, width=1)
+            fg = TEXT3 if self._hovering else TEXT2
         self.create_text(w // 2, h // 2, text=self._text,
                          fill=fg, font=self._fnt)
 
@@ -207,18 +219,53 @@ class FilterTab(tk.Canvas):
 
 
 class FocusEntry(tk.Frame):
-    def __init__(self, parent, textvariable=None, width=None, **kw):
+    """Campo de texto com borda de 1px que ganha destaque no foco."""
+
+    def __init__(self, parent, textvariable=None, width=None,
+                 placeholder="", **kw):
         super().__init__(parent, bg=BORDER)
+        self._var = textvariable
+        self._ph  = None
+
+        mid = tk.Frame(self, bg=SURFACE)
+        mid.pack(fill="both", expand=True, padx=1, pady=1)
+
         ekw = dict(font=("Segoe UI", 10), bd=0, relief="flat",
                    bg=SURFACE, fg=TEXT, insertbackground=ACCENT,
                    highlightthickness=0,
                    selectbackground=ACCENT, selectforeground="white")
         if textvariable: ekw["textvariable"] = textvariable
         if width:        ekw["width"] = width
-        self._e = tk.Entry(self, **ekw)
-        self._e.pack(fill="both", expand=True, padx=1, pady=5)
-        self._e.bind("<FocusIn>",  lambda _: self.config(bg=ACCENT))
-        self._e.bind("<FocusOut>", lambda _: self.config(bg=BORDER))
+        self._e = tk.Entry(mid, **ekw)
+        self._e.pack(fill="both", expand=True, padx=8, pady=6)
+
+        if placeholder:
+            self._ph = tk.Label(mid, text=placeholder, bg=SURFACE,
+                                fg=PLACEHOLDER, font=("Segoe UI", 10), anchor="w")
+            self._ph.bind("<Button-1>", lambda e: self._e.focus_set())
+            self._e.bind("<KeyRelease>", lambda e: self._sync_placeholder(), add=True)
+            if textvariable:
+                textvariable.trace_add("write", lambda *_: self._sync_placeholder())
+
+        self._e.bind("<FocusIn>",  self._on_focus_in,  add=True)
+        self._e.bind("<FocusOut>", self._on_focus_out, add=True)
+        self._sync_placeholder()
+
+    def _on_focus_in(self, _=None):
+        self.config(bg=ACCENT)
+        self._sync_placeholder()
+
+    def _on_focus_out(self, _=None):
+        self.config(bg=BORDER)
+        self._sync_placeholder()
+
+    def _sync_placeholder(self, _=None):
+        if not self._ph:
+            return
+        if self._e.get() or self.focus_get() is self._e:
+            self._ph.place_forget()
+        else:
+            self._ph.place(x=8, rely=0.5, anchor="w")
 
     def bind(self, seq=None, func=None, add=None):
         if seq and seq.startswith("<"):
@@ -230,14 +277,14 @@ class FocusEntry(tk.Frame):
 
 
 class RoundedCard(tk.Frame):
-    _PAD = 12
+    _PAD = 14
 
-    def __init__(self, parent, title="", radius=14, auto_height=False, **kw):
+    def __init__(self, parent, title="", meta="", radius=14, auto_height=False, **kw):
         super().__init__(parent, bg=BG)
         self._r          = radius
-        self._auto       = auto_height
-        self._th         = 40 if title else 0
+        self._th         = 46 if title else 0
         self._title_text = title.upper() if title else ""
+        self._meta       = meta
         p                = self._PAD
 
         self._cv = tk.Canvas(self, bg=BG, highlightthickness=0, bd=0)
@@ -258,68 +305,79 @@ class RoundedCard(tk.Frame):
         self._draw(w, h)
 
     def _draw(self, w, h):
-        self._cv.delete("bg")
-        r = self._r
-        p = self._PAD
-        _round_rect(self._cv, 4, 5, w, h, r, fill=SHADOW, outline="", tags="bg")
-        _round_rect(self._cv, 0, 0, w - 4, h - 4, r,
-                    fill=SURFACE, outline=BORDER, width=1, tags="bg")
+        cv = self._cv
+        cv.delete("bg")
+        r  = self._r
+        p  = self._PAD
+        ww = w - 6
+        hh = h - 6
+        _round_rect(cv, 3, 4, w, h - 1, r, fill=SHADOW, outline="", tags="bg")
+        _round_rect(cv, 0, 0, ww, hh, r, fill=SURFACE, outline="", tags="bg")
+
         if self._th:
-            th = self._th
-            _round_rect(self._cv, 0, 0, w - 4, th + r, r,
-                        fill=ACCENT_L, outline="", tags="bg")
-            self._cv.create_rectangle(0, th - 1, w - 4, th + r + 1,
-                                      fill=ACCENT_L, outline="", tags="bg")
-            self._cv.create_line(1, th, w - 5, th, fill=BORDER, tags="bg")
-            dot_x = p
-            dot_y = th // 2
-            self._cv.create_oval(dot_x, dot_y - 5, dot_x + 10, dot_y + 5,
-                                 fill=ACCENT, outline="", tags="bg")
-            self._cv.create_text(dot_x + 18, dot_y, text=self._title_text,
-                                 fill=ACCENT, font=("Segoe UI", 9, "bold"),
-                                 anchor="w", tags="bg")
-        self._cv.tag_raise(self._iid)
-        self._cv.itemconfig(self._iid,
-                            width=max(1, w - 4 - p * 2),
-                            height=max(1, h - 4 - self._th - p * 2))
+            cv.create_line(p, self._th, ww - p, self._th, fill=BORDER, tags="bg")
+            bar_h = 14
+            bx    = p
+            by    = (self._th - bar_h) // 2
+            _round_rect(cv, bx, by, bx + 3, by + bar_h, 2,
+                        fill=ACCENT, outline="", tags="bg")
+            cv.create_text(bx + 12, self._th // 2, text=self._title_text,
+                           fill=TEXT3, font=("Segoe UI", 9, "bold"),
+                           anchor="w", tags="bg")
+            if self._meta:
+                cv.create_text(ww - p, self._th // 2, text=self._meta,
+                               fill=TEXT2, font=("Segoe UI", 9),
+                               anchor="e", tags="bg")
+
+        _round_rect(cv, 0, 0, ww, hh, r, fill="", outline=BORDER,
+                    width=1, tags="bg")
+        cv.tag_raise(self._iid)
+        cv.itemconfig(self._iid,
+                      width=max(1, ww - p * 2),
+                      height=max(1, hh - self._th - p * 2))
+
+    def set_meta(self, texto):
+        if texto == self._meta:
+            return
+        self._meta = texto
+        w = self._cv.winfo_width()
+        h = self._cv.winfo_height()
+        if w > 4:
+            self._draw(w, h)
 
     def _fit_to_content(self):
         self.inner.update_idletasks()
         rh = self.inner.winfo_reqheight()
         p  = self._PAD
-        self._cv.configure(height=self._th + rh + p * 2 + 5)
+        self._cv.configure(height=self._th + rh + p * 2 + 6)
 
     def rowconfigure(self, idx, **kw):    self.inner.rowconfigure(idx, **kw)
     def columnconfigure(self, idx, **kw): self.inner.columnconfigure(idx, **kw)
 
 
 class StatChip(tk.Canvas):
-    def __init__(self, parent, label, bg=SURFACE, fg=TEXT,
-                 border=BORDER, radius=10, **kw):
-        kw.setdefault("width",  110)
-        kw.setdefault("height", 70)
+    def __init__(self, parent, label, fg=TEXT, accent=ACCENT, **kw):
+        kw.setdefault("width",  150)
+        kw.setdefault("height", 58)
         super().__init__(parent, highlightthickness=0, bd=0, **kw)
-        self._bg     = bg
         self._fg     = fg
-        self._border = border
-        self._r      = radius
-        self._label  = label
+        self._accent = accent
+        self._label  = label.upper()
         self._value  = "—"
         self._draw()
         self.bind("<Configure>", lambda e: self._draw())
 
     def _draw(self):
         self.delete("all")
-        w = max(self.winfo_width(),  110)
-        h = max(self.winfo_height(), 70)
-        _round_rect(self, 2, 3, w, h + 1, self._r, fill=SHADOW, outline="")
-        _round_rect(self, 0, 0, w - 2, h - 2, self._r,
-                    fill=self._bg, outline=self._border, width=1)
-        self.create_text(w // 2 - 1, h // 2 - 10, text=self._value,
-                         fill=self._fg, font=("Segoe UI", 22, "bold"),
-                         anchor="center")
-        self.create_text(w // 2 - 1, h // 2 + 14, text=self._label,
-                         fill=TEXT2, font=("Segoe UI", 8), anchor="center")
+        w = max(self.winfo_width(),  150)
+        h = max(self.winfo_height(), 58)
+        _round_rect(self, 0, 0, w - 1, h - 1, 10,
+                    fill=SURFACE, outline=BORDER, width=1)
+        _round_rect(self, 0, 12, 3, h - 12, 2, fill=self._accent, outline="")
+        self.create_text(16, h // 2 - 8, text=self._value, fill=self._fg,
+                         font=("Segoe UI", 16, "bold"), anchor="w")
+        self.create_text(16, h // 2 + 11, text=self._label, fill=TEXT2,
+                         font=("Segoe UI", 8), anchor="w")
 
     def set_value(self, val):
         self._value = str(val)
@@ -329,14 +387,18 @@ class StatChip(tk.Canvas):
 class HeaderPill(tk.Canvas):
     """Aviso compacto do cabeçalho (ex.: 2 em atraso)."""
 
-    def __init__(self, parent, bg=PILL_BG, fg=PILL_FG, **kw):
-        kw.setdefault("height", 26)
+    def __init__(self, parent, command=None, bg=PILL_BG, fg=PILL_FG, **kw):
+        kw.setdefault("height", 28)
         kw.setdefault("width", 120)
-        super().__init__(parent, highlightthickness=0, bd=0, bg=HDR_BG, **kw)
+        super().__init__(parent, highlightthickness=0, bd=0, bg=HDR_BG,
+                         cursor="hand2", **kw)
         self._bg    = bg
         self._fg    = fg
+        self._cmd   = command
         self._texto = ""
         self.bind("<Configure>", lambda e: self._draw())
+        if command:
+            self.bind("<Button-1>", lambda e: self._cmd())
 
     def _draw(self):
         self.delete("all")
@@ -345,14 +407,14 @@ class HeaderPill(tk.Canvas):
         if not self._texto:
             return
         _round_rect(self, 0, 0, w - 1, h - 1, h // 2, fill=self._bg, outline="")
-        self.create_oval(10, h // 2 - 3, 16, h // 2 + 3, fill=self._fg, outline="")
-        self.create_text(22, h // 2, text=self._texto, fill=self._fg,
+        self.create_oval(11, h // 2 - 3, 17, h // 2 + 3, fill=self._fg, outline="")
+        self.create_text(24, h // 2, text=self._texto, fill=self._fg,
                          font=("Segoe UI", 9, "bold"), anchor="w")
 
     def set_text(self, texto):
         self._texto = texto
         fnt = tkfont.Font(family="Segoe UI", size=9, weight="bold")
-        self.configure(width=fnt.measure(texto) + 34)
+        self.configure(width=fnt.measure(texto) + 38)
         self._draw()
 
 
@@ -362,11 +424,13 @@ class BibliotecaApp:
     def __init__(self, root):
         self.root          = root
         self.root.title("Biblioteca Floca")
-        self.root.minsize(1020, 700)
+        self.root.minsize(1040, 690)
         self.records       = read_records()
         self._sort_col     = None
         self._sort_reverse = False
         self._status_filter = "todos"
+        self._row_tags     = {}
+        self._hover_iid    = None
 
         self._setup_style()
         self._build_ui()
@@ -379,7 +443,7 @@ class BibliotecaApp:
 
     def _center_window(self):
         self.root.update_idletasks()
-        w, h = 1180, 810
+        w, h = 1180, 820
         sw = self.root.winfo_screenwidth()
         sh = self.root.winfo_screenheight()
         self.root.geometry(f"{w}x{h}+{(sw-w)//2}+{(sh-h)//2}")
@@ -402,23 +466,34 @@ class BibliotecaApp:
         self.root.configure(bg=BG)
         style.configure("TFrame", background=BG)
         style.configure("TLabel", background=BG, font=("Segoe UI", 10), foreground=TEXT)
+        style.layout("Treeview", [("Treeview.treearea", {"sticky": "nswe"})])
         style.configure("Treeview",
-                        font=("Segoe UI", 10), rowheight=38,
+                        font=("Segoe UI", 10), rowheight=36,
                         background=SURFACE, fieldbackground=SURFACE,
                         foreground=TEXT, borderwidth=0, relief="flat")
         style.configure("Treeview.Heading",
                         font=("Segoe UI", 9, "bold"),
                         background=TH_BG, foreground=TH_FG,
-                        relief="flat", padding=(10, 12))
+                        relief="flat", borderwidth=0, padding=(10, 11))
         style.map("Treeview",
-                  background=[("selected", ACCENT)],
-                  foreground=[("selected", "white")])
+                  background=[("selected", ACCENT_L)],
+                  foreground=[("selected", ACCENT)])
         style.map("Treeview.Heading",
-                  background=[("active", ACCENT_L)],
+                  background=[("active", "#f1f5f9")],
                   foreground=[("active", ACCENT)])
-        style.configure("Vertical.TScrollbar",
-                        background=BORDER, troughcolor=SURFACE,
-                        borderwidth=0, relief="flat", arrowsize=14)
+        style.layout("Slim.Vertical.TScrollbar", [
+            ("Vertical.Scrollbar.trough", {"sticky": "ns", "children": [
+                ("Vertical.Scrollbar.thumb", {"expand": "1", "sticky": "nswe"}),
+            ]}),
+        ])
+        style.configure("Slim.Vertical.TScrollbar",
+                        gripcount=0, background="#cbd5e1",
+                        darkcolor="#cbd5e1", lightcolor="#cbd5e1",
+                        troughcolor=SURFACE, bordercolor=SURFACE,
+                        arrowcolor="#94a3b8", arrowsize=8,
+                        width=8, borderwidth=0, relief="flat")
+        style.map("Slim.Vertical.TScrollbar",
+                  background=[("pressed", ACCENT), ("active", "#a7b4c4")])
 
     # ── Layout ──────────────────────────────────────────────────────────────
 
@@ -429,12 +504,11 @@ class BibliotecaApp:
         self._build_header()
 
         body = tk.Frame(self.root, bg=BG)
-        body.grid(row=1, column=0, sticky="nsew", padx=16, pady=12)
-        body.rowconfigure(2, weight=1)
+        body.grid(row=1, column=0, sticky="nsew", padx=18, pady=14)
         body.columnconfigure(0, weight=1)
+        body.rowconfigure(1, weight=1)
 
         self._build_form(body)
-        self._build_search(body)
         self._build_tree(body)
         self._build_statsbar(body)
 
@@ -444,13 +518,13 @@ class BibliotecaApp:
         hdr.columnconfigure(1, weight=1)
 
         left = tk.Frame(hdr, bg=HDR_BG)
-        left.grid(row=0, column=0, sticky="w", padx=18, pady=12)
+        left.grid(row=0, column=0, sticky="w", padx=20, pady=11)
 
         logo_path = os.path.normpath(os.path.join(
             os.path.dirname(os.path.abspath(__file__)), "..", "assets", "logo_floca.png"))
         try:
             _img = tk.PhotoImage(file=logo_path)
-            fator = max(1, _img.width() // 36)
+            fator = max(1, _img.width() // 38)
             self._logo_img = _img.subsample(fator, fator)
             tk.Label(left, image=self._logo_img, bg=HDR_BG).pack(side="left", padx=(0, 12))
         except Exception:
@@ -459,16 +533,18 @@ class BibliotecaApp:
         titles = tk.Frame(left, bg=HDR_BG)
         titles.pack(side="left")
         tk.Label(titles, text="BIBLIOTECA FLOCA", bg=HDR_BG, fg=HDR_FG,
-                 font=("Segoe UI", 15, "bold")).pack(anchor="w")
+                 font=("Segoe UI", 14, "bold")).pack(anchor="w")
         tk.Label(titles, text="Gestão de empréstimos", bg=HDR_BG, fg="#8fd0c0",
                  font=("Segoe UI", 9)).pack(anchor="w")
 
-        self._pill_atraso = HeaderPill(hdr)
-        self._pill_atraso.grid(row=0, column=1, sticky="w", padx=10)
-        self._pill_atraso.grid_remove()
-
         right = tk.Frame(hdr, bg=HDR_BG)
-        right.grid(row=0, column=2, sticky="e", padx=(0, 14), pady=10)
+        right.grid(row=0, column=2, sticky="e", padx=(0, 20), pady=11)
+
+        self._pill_box = tk.Frame(right, bg=HDR_BG)
+        self._pill_atraso = HeaderPill(self._pill_box,
+                                       command=lambda: self._set_filter("expirado"))
+        self._pill_atraso.pack()
+        Tooltip(self._pill_atraso, "Ver os empréstimos em atraso")
 
         btn_cfg = [
             ("Recarregar",    self.reload_records, "F5"),
@@ -478,192 +554,219 @@ class BibliotecaApp:
         for label, cmd, shortcut in btn_cfg:
             b = RoundedButton(right, text=label, command=cmd,
                               bg=HDR_BTN, fg=HDR_FG, hover_bg=ACCENT_H,
-                              radius=6, font_spec=("Segoe UI", 9),
-                              pad_x=10, pad_y=5)
+                              hover_fg="white", border=HDR_BTN_BD,
+                              radius=7, font_spec=("Segoe UI", 9),
+                              pad_x=12, pad_y=6)
             b.pack(side="left", padx=(8, 0))
+            if not hasattr(self, "_hdr_btn_ref"):
+                self._hdr_btn_ref = b
             tip = f"{label} ({shortcut})" if shortcut else label
             Tooltip(b, tip)
 
-        faixa = tk.Canvas(hdr, height=4, bd=0, highlightthickness=0, bg=ACCENT)
+        faixa = tk.Canvas(hdr, height=3, bd=0, highlightthickness=0, bg=ACCENT)
         faixa.grid(row=1, column=0, columnspan=3, sticky="ew")
 
         def _pinta_faixa(_=None):
             largura = faixa.winfo_width()
             faixa.delete("all")
             inicio, fim = (15, 118, 110), (94, 234, 212)
-            for x in range(0, max(largura, 1), 4):
+            for x in range(0, max(largura, 1), 3):
                 t = x / max(largura - 1, 1)
                 cor = "#%02x%02x%02x" % tuple(
                     int(a + (b - a) * t) for a, b in zip(inicio, fim))
-                faixa.create_rectangle(x, 0, x + 4, 4, fill=cor, outline=cor)
+                faixa.create_rectangle(x, 0, x + 3, 3, fill=cor, outline=cor)
 
         faixa.bind("<Configure>", _pinta_faixa)
 
     def _build_form(self, parent):
-        card = RoundedCard(parent, title="Novo Empréstimo", auto_height=True)
-        card.grid(row=0, column=0, sticky="ew", pady=(0, 10))
+        card = RoundedCard(parent, title="Novo Empréstimo",
+                           meta="Enter no campo Data adiciona", auto_height=True)
+        card.grid(row=0, column=0, sticky="ew", pady=(0, 12))
         for col in range(4):
             card.columnconfigure(col, weight=1)
         inn = card.inner
 
-        # Row 0: labels; Row 1: entries
-        self._lbl(inn, "Nome").grid(row=0, column=0, sticky="w", padx=(0,6), pady=(0,2))
+        # ── Linha 1: dados do empréstimo ────────────────────────────────
+        self._lbl(inn, "Nome").grid(row=0, column=0, sticky="w", padx=(0, 10), pady=(0, 4))
         self.nome_var   = tk.StringVar()
-        self.nome_entry = FocusEntry(inn, textvariable=self.nome_var)
-        self.nome_entry.grid(row=1, column=0, sticky="ew", padx=(0,12), pady=(0,10))
+        self.nome_entry = FocusEntry(inn, textvariable=self.nome_var,
+                                     placeholder="Quem está levando o livro")
+        self.nome_entry.grid(row=1, column=0, sticky="ew", padx=(0, 10))
 
-        self._lbl(inn, "CPF").grid(row=0, column=1, sticky="w", padx=(0,6), pady=(0,2))
+        self._lbl(inn, "CPF").grid(row=0, column=1, sticky="w", padx=(0, 10), pady=(0, 4))
         self.cpf_var = tk.StringVar()
         self.cpf_var.trace_add("write", self._mask_cpf)
-        self._cpf_entry = FocusEntry(inn, textvariable=self.cpf_var)
-        self._cpf_entry.grid(row=1, column=1, sticky="ew", padx=(0,12), pady=(0,10))
+        self._cpf_entry = FocusEntry(inn, textvariable=self.cpf_var,
+                                     placeholder="000.000.000-00")
+        self._cpf_entry.grid(row=1, column=1, sticky="ew", padx=(0, 10))
 
-        self._lbl(inn, "Telefone").grid(row=0, column=2, sticky="w", padx=(0,6), pady=(0,2))
+        self._lbl(inn, "Telefone").grid(row=0, column=2, sticky="w", padx=(0, 10), pady=(0, 4))
         self.telefone_var = tk.StringVar()
         self.telefone_var.trace_add("write", self._mask_telefone)
-        self._tel_entry = FocusEntry(inn, textvariable=self.telefone_var)
-        self._tel_entry.grid(row=1, column=2, sticky="ew", padx=(0,12), pady=(0,10))
+        self._tel_entry = FocusEntry(inn, textvariable=self.telefone_var,
+                                     placeholder="(00) 00000-0000")
+        self._tel_entry.grid(row=1, column=2, sticky="ew", padx=(0, 10))
 
-        self._lbl(inn, "Livro").grid(row=0, column=3, sticky="w", padx=(0,6), pady=(0,2))
+        self._lbl(inn, "Livro").grid(row=0, column=3, sticky="w", pady=(0, 4))
         self.livro_var = tk.StringVar()
-        FocusEntry(inn, textvariable=self.livro_var).grid(
-            row=1, column=3, sticky="ew", pady=(0,10))
+        FocusEntry(inn, textvariable=self.livro_var,
+                   placeholder="Título do livro").grid(row=1, column=3, sticky="ew")
 
-        self._lbl(inn, "Data (DD/MM/AAAA)").grid(row=2, column=0, sticky="w",
-                                                  padx=(0,6), pady=(0,2))
+        # ── Linha 2: data + ações ───────────────────────────────────────
+        bottom = tk.Frame(inn, bg=SURFACE)
+        bottom.grid(row=2, column=0, columnspan=4, sticky="ew", pady=(12, 0))
+
+        date_box = tk.Frame(bottom, bg=SURFACE)
+        date_box.pack(side="left")
+        self._lbl(date_box, "Data do empréstimo").pack(anchor="w", pady=(0, 4))
+
+        date_row = tk.Frame(date_box, bg=SURFACE)
+        date_row.pack(anchor="w")
         self.data_var = tk.StringVar(value=format_date(date.today()))
         self.data_var.trace_add("write", self._mask_data)
-        data_row = tk.Frame(inn, bg=SURFACE)
-        data_row.grid(row=3, column=0, sticky="w", pady=(0, 4))
-        self._data_entry = FocusEntry(data_row, textvariable=self.data_var, width=14)
+        self._data_entry = FocusEntry(date_row, textvariable=self.data_var, width=12)
         self._data_entry.pack(side="left")
         self._data_entry.bind("<Return>", lambda _: self.add_record())
 
-        b_hoje = RoundedButton(data_row, text="Hoje", command=self._set_hoje,
-                               bg=ACCENT_L, fg=ACCENT, hover_bg="#d5ebe4",
+        b_hoje = RoundedButton(date_row, text="Hoje", command=self._set_hoje,
+                               bg=SURFACE, fg=ACCENT, hover_bg=ACCENT_L,
+                               border="#bfe0d8",
                                radius=7, font_spec=("Segoe UI", 9),
-                               pad_x=10, pad_y=5)
+                               pad_x=11, pad_y=6)
         b_hoje.pack(side="left", padx=(8, 0))
         Tooltip(b_hoje, "Usar a data de hoje")
 
-        tk.Frame(inn, bg=BORDER, height=1).grid(
-            row=4, column=0, columnspan=4, sticky="ew", pady=(4, 10))
+        actions = tk.Frame(bottom, bg=SURFACE)
+        actions.pack(side="right", anchor="s")
 
-        btns = tk.Frame(inn, bg=SURFACE)
-        btns.grid(row=5, column=0, columnspan=4, sticky="ew", pady=(0, 2))
+        b_limpar = RoundedButton(actions, text="Limpar campos",
+                                 command=self._clear_inputs,
+                                 bg=SURFACE, fg=TEXT2, hover_bg="#f1f5f9",
+                                 hover_fg=TEXT3, border=BORDER,
+                                 radius=7, font_spec=("Segoe UI", 9),
+                                 pad_x=12, pad_y=6)
+        b_limpar.pack(side="left", padx=(0, 8))
+        Tooltip(b_limpar, "Limpar os campos do formulário")
 
-        b_add = RoundedButton(btns, text="Adicionar", command=self.add_record,
-                              bg=ACCENT, fg="white", hover_bg=ACCENT_H)
+        b_add = RoundedButton(actions, text="Adicionar empréstimo",
+                              command=self.add_record,
+                              bg=ACCENT, fg="white", hover_bg=ACCENT_H,
+                              radius=8, font_spec=("Segoe UI", 10, "bold"),
+                              pad_x=16, pad_y=7)
         b_add.pack(side="left")
         Tooltip(b_add, "Adicionar empréstimo (Enter no campo Data)")
 
-        b_ret = RoundedButton(btns, text="Marcar devolvido",
-                              command=self.mark_returned,
-                              bg=BTN_BLUE, fg="white", hover_bg=BTN_BLUE_H)
-        b_ret.pack(side="left", padx=(10, 0))
-        Tooltip(b_ret, "Marcar registro selecionado como devolvido")
-
-        b_del = RoundedButton(btns, text="Deletar selecionado",
-                              command=self.delete_record,
-                              bg=BTN_RED, fg="white", hover_bg=BTN_RED_H)
-        b_del.pack(side="left", padx=(10, 0))
-        Tooltip(b_del, "Deletar registro selecionado (Delete)")
-
-        b_limpar = RoundedButton(btns, text="Limpar campos",
-                                 command=self._clear_inputs,
-                                 bg=BG, fg=TEXT2, hover_bg="#e6ecf3",
-                                 radius=7, font_spec=("Segoe UI", 9),
-                                 pad_x=12, pad_y=5)
-        b_limpar.pack(side="right")
-        Tooltip(b_limpar, "Limpar os campos do formulário")
-
-    def _build_search(self, parent):
-        card = RoundedCard(parent, radius=10, auto_height=True)
-        card.grid(row=1, column=0, sticky="ew", pady=(0, 10))
-        card.columnconfigure(1, weight=1)
-        inn = card.inner
-
-        tk.Label(inn, text="Buscar:", bg=SURFACE, fg=TEXT2,
-                 font=("Segoe UI", 9, "bold")).grid(
-            row=0, column=0, sticky="w", padx=(0, 8), pady=6)
-        self.search_var    = tk.StringVar()
-        self._search_entry = FocusEntry(inn, textvariable=self.search_var)
-        self._search_entry.grid(row=0, column=1, sticky="ew", padx=(0, 10), pady=6)
-        self._search_entry.bind("<KeyRelease>", self._on_search)
-
-        b_clr = RoundedButton(inn, text="Limpar", command=self.clear_search,
-                               bg=BTN_GRAY, fg="white", hover_bg=BTN_GRAY_H,
-                               font_spec=("Segoe UI", 9), pad_x=12, pad_y=5,
-                               radius=7)
-        b_clr.grid(row=0, column=2, pady=6)
-        Tooltip(b_clr, "Limpar busca (Esc)")
-
-        self._count_lbl = tk.Label(inn, text="", bg=SURFACE, fg=TEXT2,
-                                   font=("Segoe UI", 9))
-        self._count_lbl.grid(row=0, column=3, sticky="e", padx=(10, 2))
-
     def _build_tree(self, parent):
         card = RoundedCard(parent, title="Empréstimos")
-        card.grid(row=2, column=0, sticky="nsew")
+        self._card_lista = card
+        card.grid(row=1, column=0, sticky="nsew")
         card.rowconfigure(1, weight=1)
         card.columnconfigure(0, weight=1)
         inn = card.inner
 
-        # ── Filtros de status ────────────────────────────────────────────
-        filter_frm = tk.Frame(inn, bg=SURFACE)
-        filter_frm.grid(row=0, column=0, columnspan=2, sticky="ew", pady=(0, 8))
+        # ── Barra de ferramentas da lista ───────────────────────────────
+        toolbar = tk.Frame(inn, bg=SURFACE)
+        toolbar.grid(row=0, column=0, columnspan=2, sticky="ew", pady=(0, 10))
+
+        filters = tk.Frame(toolbar, bg=SURFACE)
+        filters.pack(side="left")
 
         self._filter_tabs: dict[str, FilterTab] = {}
         for label, key in [("Todos", "todos"), ("Em aberto", "aberto"),
                             ("Expirados", "expirado"), ("Devolvidos", "devolvido")]:
-            tab = FilterTab(filter_frm, text=label,
+            tab = FilterTab(filters, text=label,
                             command=lambda k=key: self._set_filter(k),
                             bg=SURFACE)
             tab.pack(side="left", padx=(0, 6))
             self._filter_tabs[key] = tab
         self._filter_tabs["todos"].set_active(True)
 
+        acoes = tk.Frame(toolbar, bg=SURFACE)
+        acoes.pack(side="right")
+
+        b_del = RoundedButton(acoes, text="Deletar",
+                              command=self.delete_record,
+                              bg=SURFACE, fg=BTN_RED, hover_bg="#fef2f2",
+                              hover_fg=BTN_RED_H, border=BTN_RED_BD,
+                              radius=7, font_spec=("Segoe UI", 9),
+                              pad_x=12, pad_y=6)
+        b_del.pack(side="right")
+        Tooltip(b_del, "Deletar registro selecionado (Delete)")
+
+        b_ret = RoundedButton(acoes, text="Marcar devolvido",
+                              command=self.mark_returned,
+                              bg=SURFACE, fg=BTN_BLUE, hover_bg="#eff6ff",
+                              hover_fg=BTN_BLUE_H, border="#bfdbfe",
+                              radius=7, font_spec=("Segoe UI", 9),
+                              pad_x=12, pad_y=6)
+        b_ret.pack(side="right", padx=(0, 8))
+        Tooltip(b_ret, "Marcar registro selecionado como devolvido")
+
+        busca = tk.Frame(toolbar, bg=SURFACE)
+        busca.pack(side="left", fill="x", expand=True, padx=(14, 14))
+
+        self.search_var    = tk.StringVar()
+        self._search_entry = FocusEntry(
+            busca, textvariable=self.search_var,
+            placeholder="Buscar por nome, CPF, telefone ou livro")
+        self._search_entry.pack(side="left", fill="x", expand=True)
+        self._search_entry.bind("<KeyRelease>", self._on_search)
+
+        b_clr = RoundedButton(busca, text="×", command=self.clear_search,
+                              bg=SURFACE, fg=TEXT2, hover_bg="#f1f5f9",
+                              hover_fg=TEXT, border=BORDER,
+                              radius=7, font_spec=("Segoe UI", 11),
+                              pad_x=10, pad_y=5)
+        b_clr.pack(side="left", padx=(6, 0))
+        Tooltip(b_clr, "Limpar busca (Esc)")
+
         # ── Treeview ─────────────────────────────────────────────────────
-        columns = ("nome", "cpf", "telefone", "livro", "data", "devolucao", "dias", "status")
+        columns = ("nome", "cpf", "telefone", "livro", "data",
+                   "devolucao", "dias", "status")
         self.tree = ttk.Treeview(inn, columns=columns, show="headings",
                                  selectmode="browse")
 
         col_cfg = {
-            "nome":      (170, "w"),
-            "cpf":       (115, "w"),
-            "telefone":  (135, "w"),
-            "livro":     (170, "w"),
-            "data":      (120, "center"),
-            "devolucao": (120, "center"),
-            "dias":      ( 56, "center"),
-            "status":    (110, "center"),
+            "nome":      (190, "w"),
+            "cpf":       (130, "w"),
+            "telefone":  (140, "w"),
+            "livro":     (190, "w"),
+            "data":      (110, "center"),
+            "devolucao": (110, "center"),
+            "dias":      ( 55, "center"),
+            "status":    (125, "center"),
         }
         for col, (width, anchor) in col_cfg.items():
-            self.tree.heading(col, text=_COL_LABELS[col],
+            self.tree.heading(col, text=_COL_LABELS[col], anchor=anchor,
                               command=lambda c=col: self._sort_by_column(c))
-            self.tree.column(col, width=width, anchor=anchor, minwidth=40)
+            self.tree.column(col, width=width, anchor=anchor, minwidth=40,
+                             stretch=(col in ("nome", "livro")))
 
-        vsb = ttk.Scrollbar(inn, orient="vertical", command=self.tree.yview)
+        vsb = ttk.Scrollbar(inn, orient="vertical", style="Slim.Vertical.TScrollbar",
+                            command=self.tree.yview)
         self.tree.configure(yscrollcommand=vsb.set)
         self.tree.grid(row=1, column=0, sticky="nsew")
-        vsb.grid(row=1, column=1, sticky="ns")
+        vsb.grid(row=1, column=1, sticky="ns", padx=(4, 0))
 
-        self.tree.tag_configure("expirado",  foreground=DANGER_FG,  background="#fef2f2")
-        self.tree.tag_configure("devolvido", foreground=SUCCESS_FG, background="#f0fdf4")
+        self.tree.tag_configure("expirado",  foreground=DANGER_FG,  background="#fef4f4")
+        self.tree.tag_configure("devolvido", foreground=SUCCESS_FG, background="#f3fbf6")
         self.tree.tag_configure("odd",       background=SURFACE)
         self.tree.tag_configure("even",      background=ROW_ALT)
         self.tree.tag_configure("flash",     background=FLASH_OK)
+        self.tree.tag_configure("hover",     background=ROW_HOVER)
 
         # ── Bindings na tabela ───────────────────────────────────────────
         self.tree.bind("<Double-1>", lambda e: self._edit_selected())
         self.tree.bind("<Button-3>", self._show_context_menu)
         self.tree.bind("<Delete>",   lambda e: self.delete_record())
         self.tree.bind("<Return>",   lambda e: self._edit_selected())
+        self.tree.bind("<Motion>",   self._on_tree_motion)
+        self.tree.bind("<Leave>",    lambda e: self._clear_hover())
 
         # ── Estado vazio ─────────────────────────────────────────────────
         self._empty_box = tk.Frame(inn, bg=SURFACE)
-        tk.Label(self._empty_box, text="Nenhum empréstimo encontrado",
-                 bg=SURFACE, fg=TEXT, font=("Segoe UI", 13, "bold")).pack()
+        tk.Label(self._empty_box, text="Nada por aqui ainda",
+                 bg=SURFACE, fg=TEXT3, font=("Segoe UI", 12, "bold")).pack()
         self._empty_hint = tk.Label(
             self._empty_box, text="Cadastre o primeiro empréstimo no formulário acima.",
             bg=SURFACE, fg=TEXT2, font=("Segoe UI", 9))
@@ -671,31 +774,32 @@ class BibliotecaApp:
 
     def _build_statsbar(self, parent):
         bar = tk.Frame(parent, bg=BG)
-        bar.grid(row=3, column=0, sticky="ew", pady=(10, 0))
-        bar.columnconfigure(0, weight=1)
+        bar.grid(row=2, column=0, sticky="ew", pady=(12, 0))
+        bar.columnconfigure(1, weight=1)
 
         chips = tk.Frame(bar, bg=BG)
         chips.grid(row=0, column=0, sticky="w")
 
-        self.chip_total  = StatChip(chips, "Total",
-                                    bg=CHIP_TOTAL_BG, fg=CHIP_TOTAL_FG,
-                                    border=CHIP_TOTAL_BD)
-        self.chip_aberto = StatChip(chips, "Em aberto",
-                                    bg=CHIP_OPEN_BG, fg=CHIP_OPEN_FG,
-                                    border=CHIP_OPEN_BD)
-        self.chip_expir  = StatChip(chips, "Expirados",
-                                    bg=CHIP_EXP_BG, fg=CHIP_EXP_FG,
-                                    border=CHIP_EXP_BD)
-        self.chip_devolv = StatChip(chips, "Devolvidos",
-                                    bg=CHIP_DONE_BG, fg=CHIP_DONE_FG,
-                                    border=CHIP_DONE_BD)
+        self.chip_total  = StatChip(chips, "Total", fg=CHIP_TOTAL_FG,
+                                    accent=CHIP_TOTAL_BD)
+        self.chip_aberto = StatChip(chips, "Em aberto", fg=CHIP_OPEN_FG,
+                                    accent=CHIP_OPEN_BD)
+        self.chip_expir  = StatChip(chips, "Expirados", fg=CHIP_EXP_FG,
+                                    accent=CHIP_EXP_BD)
+        self.chip_devolv = StatChip(chips, "Devolvidos", fg=CHIP_DONE_FG,
+                                    accent=CHIP_DONE_BD)
         for chip in (self.chip_total, self.chip_aberto,
                      self.chip_expir, self.chip_devolv):
-            chip.pack(side="left", padx=(0, 12))
+            chip.pack(side="left", padx=(0, 10))
+
+        self._hint_lbl = tk.Label(
+            bar, text="F5 recarrega  ·  Ctrl+F busca  ·  duplo clique edita",
+            bg=BG, fg="#94a3b8", font=("Segoe UI", 9), anchor="w")
+        self._hint_lbl.grid(row=0, column=1, sticky="w", padx=(14, 0))
 
         self._status_lbl = tk.Label(bar, text="", bg=BG, fg=STATUS_FG,
                                     font=("Segoe UI", 9), anchor="e")
-        self._status_lbl.grid(row=0, column=1, sticky="e", padx=(12, 2))
+        self._status_lbl.grid(row=0, column=2, sticky="e", padx=(12, 2))
 
     # ── Atalhos de teclado ───────────────────────────────────────────────────
 
@@ -740,13 +844,30 @@ class BibliotecaApp:
     def _flash_row(self, iid):
         if not self.tree.exists(iid):
             return
-        original = self.tree.item(iid, "tags")
+        original = self._row_tags.get(iid, self.tree.item(iid, "tags"))
         self.tree.item(iid, tags=("flash",))
         self.root.after(700, lambda: self._restore_tags(iid, original))
 
     def _restore_tags(self, iid, tags):
         if self.tree.exists(iid):
             self.tree.item(iid, tags=tags)
+
+    # ── Realce da linha sob o cursor ─────────────────────────────────────────
+
+    def _on_tree_motion(self, event):
+        iid = self.tree.identify_row(event.y)
+        if iid == self._hover_iid:
+            return
+        self._clear_hover()
+        self._hover_iid = iid
+        if iid:
+            self.tree.item(iid, tags=tuple(self._row_tags.get(iid, ())) + ("hover",))
+
+    def _clear_hover(self):
+        if self._hover_iid and self.tree.exists(self._hover_iid):
+            self.tree.item(self._hover_iid,
+                           tags=self._row_tags.get(self._hover_iid, ()))
+        self._hover_iid = None
 
     # ── Filtro de status ─────────────────────────────────────────────────────
 
@@ -791,11 +912,11 @@ class BibliotecaApp:
         dlg.resizable(False, False)
         dlg.grab_set()
         dlg.update_idletasks()
-        pw = self.root.winfo_x() + (self.root.winfo_width()  - 460) // 2
-        ph = self.root.winfo_y() + (self.root.winfo_height() - 360) // 2
-        dlg.geometry(f"460x360+{pw}+{ph}")
+        pw = self.root.winfo_x() + (self.root.winfo_width()  - 470) // 2
+        ph = self.root.winfo_y() + (self.root.winfo_height() - 370) // 2
+        dlg.geometry(f"470x370+{pw}+{ph}")
 
-        frm = tk.Frame(dlg, bg=BG, padx=24, pady=20)
+        frm = tk.Frame(dlg, bg=BG, padx=24, pady=22)
         frm.pack(fill="both", expand=True)
         frm.columnconfigure(0, weight=1)
         frm.columnconfigure(1, weight=1)
@@ -810,25 +931,25 @@ class BibliotecaApp:
         livro_var = tk.StringVar(value=rec["livro"])
         data_var  = tk.StringVar(value=rec.get("data_emprestimo", ""))
 
-        lbl("Nome").grid(row=0, column=0, sticky="w", pady=(0, 2))
+        lbl("Nome").grid(row=0, column=0, sticky="w", pady=(0, 4))
         FocusEntry(frm, textvariable=nome_var).grid(
-            row=1, column=0, sticky="ew", padx=(0, 10), pady=(0, 10))
+            row=1, column=0, sticky="ew", padx=(0, 10), pady=(0, 12))
 
-        lbl("CPF").grid(row=0, column=1, sticky="w", pady=(0, 2))
+        lbl("CPF").grid(row=0, column=1, sticky="w", pady=(0, 4))
         FocusEntry(frm, textvariable=cpf_var).grid(
-            row=1, column=1, sticky="ew", pady=(0, 10))
+            row=1, column=1, sticky="ew", pady=(0, 12))
 
-        lbl("Telefone").grid(row=2, column=0, sticky="w", pady=(0, 2))
+        lbl("Telefone").grid(row=2, column=0, sticky="w", pady=(0, 4))
         FocusEntry(frm, textvariable=tel_var).grid(
-            row=3, column=0, sticky="ew", padx=(0, 10), pady=(0, 10))
+            row=3, column=0, sticky="ew", padx=(0, 10), pady=(0, 12))
 
-        lbl("Livro").grid(row=2, column=1, sticky="w", pady=(0, 2))
+        lbl("Livro").grid(row=2, column=1, sticky="w", pady=(0, 4))
         FocusEntry(frm, textvariable=livro_var).grid(
-            row=3, column=1, sticky="ew", pady=(0, 10))
+            row=3, column=1, sticky="ew", pady=(0, 12))
 
-        lbl("Data (DD/MM/AAAA)").grid(row=4, column=0, sticky="w", pady=(0, 2))
+        lbl("Data (DD/MM/AAAA)").grid(row=4, column=0, sticky="w", pady=(0, 4))
         FocusEntry(frm, textvariable=data_var, width=14).grid(
-            row=5, column=0, sticky="w", pady=(0, 10))
+            row=5, column=0, sticky="w", pady=(0, 12))
 
         def _save():
             nome     = nome_var.get().strip()
@@ -859,9 +980,10 @@ class BibliotecaApp:
                 return
             dlg.destroy()
             self._load_tree()
+            self._flash_status("Alterações salvas.")
 
         tk.Frame(frm, bg=BORDER, height=1).grid(
-            row=6, column=0, columnspan=2, sticky="ew", pady=(4, 12))
+            row=6, column=0, columnspan=2, sticky="ew", pady=(2, 14))
         RoundedButton(frm, text="Salvar alterações", command=_save,
                       bg=ACCENT, fg="white", hover_bg=ACCENT_H).grid(
             row=7, column=0, columnspan=2, sticky="ew")
@@ -943,7 +1065,8 @@ class BibliotecaApp:
         self.records.sort(key=key_map.get(col, lambda r: ""), reverse=self._sort_reverse)
 
         arrow = " ↑" if not self._sort_reverse else " ↓"
-        self.tree.heading(col, text=_COL_LABELS[col] + arrow)
+        self.tree.heading(col, text=_COL_LABELS[col] + arrow,
+                          anchor=self.tree.column(col, "anchor"))
         self._load_tree()
 
     def _date_key(self, s):
@@ -966,31 +1089,36 @@ class BibliotecaApp:
     # ── Tabela ───────────────────────────────────────────────────────────────
 
     def _load_tree(self):
+        self._hover_iid = None
         self.tree.delete(*self.tree.get_children())
+        self._row_tags = {}
+
         for posicao, (idx, rec) in enumerate(self._filtered_records()):
             try:
                 ld  = parse_date(rec["data_emprestimo"])
                 dev = rec.get("devolvido")
                 days = (calc_duration(ld, parse_date(rec["data_devolucao"]))
                         if dev and rec.get("data_devolucao") else calc_days(ld))
-                status   = "Devolvido" if dev else ("Expirado" if is_expired(ld) else "OK")
+                status   = "Devolvido" if dev else ("Expirado" if is_expired(ld) else "Em aberto")
                 date_str = format_date(ld)
             except ValueError:
                 days, status, date_str = "-", "Data inválida", rec["data_emprestimo"]
 
-            dev_str = "-"
+            dev_str = "—"
             if rec.get("data_devolucao") and status != "Data inválida":
                 try:    dev_str = format_date(parse_date(rec["data_devolucao"]))
-                except: dev_str = rec.get("data_devolucao") or "-"
+                except: dev_str = rec.get("data_devolucao") or "—"
 
             tags = ("even" if posicao % 2 == 0 else "odd",)
-            if status == "Expirado":   tags = ("expirado",)
+            if status == "Expirado":    tags = ("expirado",)
             elif status == "Devolvido": tags = ("devolvido",)
 
+            rotulo = status if status == "Data inválida" else f"● {status}"
+            self._row_tags[str(idx)] = tags
             self.tree.insert("", "end", iid=str(idx),
                              values=(rec["nome"], rec["cpf"],
                                      rec.get("telefone", ""), rec["livro"],
-                                     date_str, dev_str, days, status),
+                                     date_str, dev_str, days, rotulo),
                              tags=tags)
 
         # Estado vazio
@@ -999,7 +1127,7 @@ class BibliotecaApp:
         else:
             filtrando = bool(self.search_var.get().strip()) or self._status_filter != "todos"
             self._empty_hint.config(
-                text="Ajuste a busca ou o filtro de status."
+                text="Ajuste a busca ou o filtro de situação."
                 if filtrando else
                 "Cadastre o primeiro empréstimo no formulário acima.")
             self._empty_box.place(relx=0.5, rely=0.5, anchor="center")
@@ -1023,35 +1151,30 @@ class BibliotecaApp:
         self.chip_aberto.set_value(aberto)
         self.chip_expir.set_value(expirados)
         self.chip_devolv.set_value(devolvidos)
-        if expirados > 0:
-            s = "s" if expirados != 1 else ""
-            self._pill_atraso.set_text(f"{expirados} em atraso")
-            self._pill_atraso.grid()
-        else:
-            self._pill_atraso.grid_remove()
 
-        self._count_lbl.config(
-            text=f"{len(self.tree.get_children())} de {total} "
-                 f"{'empréstimo' if total == 1 else 'empréstimos'}")
+        if expirados > 0:
+            self._pill_atraso.set_text(f"{expirados} em atraso")
+            if not self._pill_box.winfo_ismapped():
+                self._pill_box.pack(side="left", padx=(0, 12),
+                                    before=getattr(self, "_hdr_btn_ref", None))
+        else:
+            self._pill_box.pack_forget()
+
+        visiveis = len(self.tree.get_children())
+        self._card_lista.set_meta(
+            f"{visiveis} de {total} {'empréstimo' if total == 1 else 'empréstimos'}")
 
     # ── Notificação de expirados ──────────────────────────────────────────────
 
     def _notify_expired(self):
+        """Avisa no rodapé (sem janela bloqueante) quando há atrasos."""
         expired = [r for r in self.records
                    if not r.get("devolvido") and self._is_expired_safe(r)]
         if not expired:
             return
-        preview = []
-        for rec in expired[:5]:
-            try:    ds = format_date(parse_date(rec["data_emprestimo"]))
-            except: ds = rec["data_emprestimo"]
-            preview.append(f"  {rec['nome']} — {rec['livro']} ({ds})")
-        extra = f"\n  ... e mais {len(expired) - 5}" if len(expired) > 5 else ""
-        messagebox.showwarning(
-            "Empréstimos expirados",
-            f"{len(expired)} empréstimo(s) em atraso:\n\n" +
-            "\n".join(preview) + extra,
-            parent=self.root)
+        n = len(expired)
+        self._flash_status(
+            f"{n} empréstimo{'s' if n != 1 else ''} em atraso — clique no aviso do topo.")
 
     def _is_expired_safe(self, rec):
         try:    return is_expired(parse_date(rec["data_emprestimo"]))
@@ -1289,6 +1412,6 @@ class BibliotecaApp:
             ld = parse_date(rec["data_emprestimo"])
             if rec.get("devolvido") and rec.get("data_devolucao"):
                 return "Devolvido", calc_duration(ld, parse_date(rec["data_devolucao"]))
-            return ("Expirado" if is_expired(ld) else "OK"), calc_days(ld)
+            return ("Expirado" if is_expired(ld) else "Em aberto"), calc_days(ld)
         except ValueError:
             return "Data inválida", "-"
