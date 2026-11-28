@@ -10,30 +10,30 @@ from storage import read_records, write_records
 from validators import validate_cpf
 
 # ── Paleta ──────────────────────────────────────────────────────────────────
-BG         = "#f0ebe2"
+BG         = "#eef1f6"
 SURFACE    = "#ffffff"
-BORDER     = "#e0dbd1"
-HDR_BG     = "#162820"
-HDR_FG     = "#e8f4f0"
-HDR_BTN    = "#1e3a2e"
-ACCENT     = "#2a6049"
-ACCENT_H   = "#3d7a5e"
-ACCENT_L   = "#e8f5ee"
-BTN_BLUE   = "#1a6b9a"
-BTN_BLUE_H = "#155a82"
-BTN_RED    = "#c0392b"
-BTN_RED_H  = "#a93226"
+BORDER     = "#dbe2ea"
+HDR_BG     = "#0b2a22"
+HDR_FG     = "#e8f6f2"
+HDR_BTN    = "#15463a"
+ACCENT     = "#0f766e"
+ACCENT_H   = "#0d9488"
+ACCENT_L   = "#e7f4f1"
+BTN_BLUE   = "#1d4ed8"
+BTN_BLUE_H = "#1e40af"
+BTN_RED    = "#dc2626"
+BTN_RED_H  = "#b91c1c"
 BTN_GRAY   = "#64748b"
-BTN_GRAY_H = "#4a5568"
-SUCCESS_FG = "#166534"
-DANGER_FG  = "#991b1b"
-TEXT       = "#1a1a2e"
+BTN_GRAY_H = "#475569"
+SUCCESS_FG = "#15803d"
+DANGER_FG  = "#b91c1c"
+TEXT       = "#0f172a"
 TEXT2      = "#64748b"
-ROW_ALT    = "#f8f5f0"
-TH_BG      = ACCENT
-TH_FG      = "#ffffff"
-SHADOW     = "#bfb9b1"
-FLASH_OK   = "#bbf7d0"
+ROW_ALT    = "#f7fafc"
+TH_BG      = "#f1f5f9"
+TH_FG      = "#0f172a"
+SHADOW     = "#d5dde7"
+FLASH_OK   = "#d1fae5"
 
 CHIP_TOTAL_BG = SURFACE;  CHIP_TOTAL_FG = TEXT;      CHIP_TOTAL_BD = BORDER
 CHIP_OPEN_BG  = "#eff6ff"; CHIP_OPEN_FG  = "#1d4ed8"; CHIP_OPEN_BD  = "#bfdbfe"
@@ -84,8 +84,8 @@ class Tooltip:
         tw = tk.Toplevel(self._w)
         tw.wm_overrideredirect(True)
         tw.wm_geometry(f"+{x}+{y}")
-        tk.Label(tw, text=self._text, bg="#1a1a2e", fg="white",
-                 font=("Segoe UI", 8), padx=9, pady=5,
+        tk.Label(tw, text=self._text, bg=TEXT, fg="#f8fafc",
+                 font=("Segoe UI", 8), padx=10, pady=5,
                  relief="flat").pack()
         self._tip = tw
 
@@ -232,7 +232,7 @@ class RoundedCard(tk.Frame):
         self._r          = radius
         self._auto       = auto_height
         self._th         = 40 if title else 0
-        self._title_text = title
+        self._title_text = title.upper() if title else ""
         p                = self._PAD
 
         self._cv = tk.Canvas(self, bg=BG, highlightthickness=0, bd=0)
@@ -270,8 +270,8 @@ class RoundedCard(tk.Frame):
             dot_y = th // 2
             self._cv.create_oval(dot_x, dot_y - 5, dot_x + 10, dot_y + 5,
                                  fill=ACCENT, outline="", tags="bg")
-            self._cv.create_text(dot_x + 16, dot_y, text=self._title_text,
-                                 fill=ACCENT, font=("Segoe UI", 10, "bold"),
+            self._cv.create_text(dot_x + 18, dot_y, text=self._title_text,
+                                 fill=ACCENT, font=("Segoe UI", 9, "bold"),
                                  anchor="w", tags="bg")
         self._cv.tag_raise(self._iid)
         self._cv.itemconfig(self._iid,
@@ -310,8 +310,8 @@ class StatChip(tk.Canvas):
         _round_rect(self, 2, 3, w, h + 1, self._r, fill=SHADOW, outline="")
         _round_rect(self, 0, 0, w - 2, h - 2, self._r,
                     fill=self._bg, outline=self._border, width=1)
-        self.create_text(w // 2 - 1, h // 2 - 9, text=self._value,
-                         fill=self._fg, font=("Segoe UI", 20, "bold"),
+        self.create_text(w // 2 - 1, h // 2 - 10, text=self._value,
+                         fill=self._fg, font=("Segoe UI", 22, "bold"),
                          anchor="center")
         self.create_text(w // 2 - 1, h // 2 + 14, text=self._label,
                          fill=TEXT2, font=("Segoe UI", 8), anchor="center")
@@ -327,7 +327,7 @@ class BibliotecaApp:
     def __init__(self, root):
         self.root          = root
         self.root.title("Biblioteca Floca")
-        self.root.minsize(960, 600)
+        self.root.minsize(980, 620)
         self.records       = read_records()
         self._sort_col     = None
         self._sort_reverse = False
@@ -344,7 +344,7 @@ class BibliotecaApp:
 
     def _center_window(self):
         self.root.update_idletasks()
-        w, h = 1080, 680
+        w, h = 1120, 720
         sw = self.root.winfo_screenwidth()
         sh = self.root.winfo_screenheight()
         self.root.geometry(f"{w}x{h}+{(sw-w)//2}+{(sh-h)//2}")
@@ -368,18 +368,19 @@ class BibliotecaApp:
         style.configure("TFrame", background=BG)
         style.configure("TLabel", background=BG, font=("Segoe UI", 10), foreground=TEXT)
         style.configure("Treeview",
-                        font=("Segoe UI", 10), rowheight=32,
+                        font=("Segoe UI", 10), rowheight=36,
                         background=SURFACE, fieldbackground=SURFACE,
                         foreground=TEXT, borderwidth=0, relief="flat")
         style.configure("Treeview.Heading",
-                        font=("Segoe UI", 10, "bold"),
+                        font=("Segoe UI", 9, "bold"),
                         background=TH_BG, foreground=TH_FG,
-                        relief="flat", padding=(6, 8))
+                        relief="flat", padding=(8, 11))
         style.map("Treeview",
                   background=[("selected", ACCENT)],
                   foreground=[("selected", "white")])
         style.map("Treeview.Heading",
-                  background=[("active", ACCENT_H)])
+                  background=[("active", ACCENT_L)],
+                  foreground=[("active", ACCENT)])
         style.configure("Vertical.TScrollbar",
                         background=BORDER, troughcolor=SURFACE,
                         borderwidth=0, relief="flat", arrowsize=14)
@@ -408,13 +409,26 @@ class BibliotecaApp:
         hdr.columnconfigure(1, weight=1)
 
         left = tk.Frame(hdr, bg=HDR_BG)
-        left.grid(row=0, column=0, sticky="w", padx=18, pady=10)
-        tk.Label(left, text="BIBLIOTECA FLOCA", bg=HDR_BG, fg=HDR_FG,
-                 font=("Segoe UI", 13, "bold")).pack(side="left")
-        tk.Label(left, text=" — Gestão de empréstimos", bg=HDR_BG, fg="#7aada0",
-                 font=("Segoe UI", 9)).pack(side="left", pady=(2, 0))
+        left.grid(row=0, column=0, sticky="w", padx=18, pady=12)
 
-        self._hdr_exp_lbl = tk.Label(hdr, text="", bg=HDR_BG, fg="#f87171",
+        logo_path = os.path.normpath(os.path.join(
+            os.path.dirname(os.path.abspath(__file__)), "..", "assets", "logo_floca.png"))
+        try:
+            _img = tk.PhotoImage(file=logo_path)
+            fator = max(1, _img.width() // 36)
+            self._logo_img = _img.subsample(fator, fator)
+            tk.Label(left, image=self._logo_img, bg=HDR_BG).pack(side="left", padx=(0, 12))
+        except Exception:
+            self._logo_img = None
+
+        titles = tk.Frame(left, bg=HDR_BG)
+        titles.pack(side="left")
+        tk.Label(titles, text="BIBLIOTECA FLOCA", bg=HDR_BG, fg=HDR_FG,
+                 font=("Segoe UI", 15, "bold")).pack(anchor="w")
+        tk.Label(titles, text="Gestão de empréstimos", bg=HDR_BG, fg="#8fd0c0",
+                 font=("Segoe UI", 9)).pack(anchor="w")
+
+        self._hdr_exp_lbl = tk.Label(hdr, text="", bg=HDR_BG, fg="#fca5a5",
                                      font=("Segoe UI", 9, "bold"))
         self._hdr_exp_lbl.grid(row=0, column=1, sticky="w", padx=8)
 
@@ -435,8 +449,20 @@ class BibliotecaApp:
             tip = f"{label} ({shortcut})" if shortcut else label
             Tooltip(b, tip)
 
-        tk.Frame(hdr, bg=ACCENT_H, height=3).grid(
-            row=1, column=0, columnspan=3, sticky="ew")
+        faixa = tk.Canvas(hdr, height=4, bd=0, highlightthickness=0, bg=ACCENT)
+        faixa.grid(row=1, column=0, columnspan=3, sticky="ew")
+
+        def _pinta_faixa(_=None):
+            largura = faixa.winfo_width()
+            faixa.delete("all")
+            inicio, fim = (15, 118, 110), (94, 234, 212)
+            for x in range(0, max(largura, 1), 4):
+                t = x / max(largura - 1, 1)
+                cor = "#%02x%02x%02x" % tuple(
+                    int(a + (b - a) * t) for a, b in zip(inicio, fim))
+                faixa.create_rectangle(x, 0, x + 4, 4, fill=cor, outline=cor)
+
+        faixa.bind("<Configure>", _pinta_faixa)
 
     def _build_form(self, parent):
         card = RoundedCard(parent, title="Novo Empréstimo", auto_height=True)
@@ -566,7 +592,7 @@ class BibliotecaApp:
         self.tree.grid(row=1, column=0, sticky="nsew")
         vsb.grid(row=1, column=1, sticky="ns")
 
-        self.tree.tag_configure("expirado",  foreground=DANGER_FG,  background="#fff5f5")
+        self.tree.tag_configure("expirado",  foreground=DANGER_FG,  background="#fef2f2")
         self.tree.tag_configure("devolvido", foreground=SUCCESS_FG, background="#f0fdf4")
         self.tree.tag_configure("odd",       background=SURFACE)
         self.tree.tag_configure("even",      background=ROW_ALT)
@@ -612,8 +638,8 @@ class BibliotecaApp:
     # ── Helpers ──────────────────────────────────────────────────────────────
 
     def _lbl(self, parent, text):
-        return tk.Label(parent, text=text, bg=SURFACE,
-                        fg=TEXT2, font=("Segoe UI", 9, "bold"))
+        return tk.Label(parent, text=text.upper(), bg=SURFACE,
+                        fg=TEXT2, font=("Segoe UI", 8, "bold"))
 
     def _set_initial_focus(self):
         def _focus():
@@ -686,8 +712,8 @@ class BibliotecaApp:
         frm.columnconfigure(1, weight=1)
 
         def lbl(text):
-            return tk.Label(frm, text=text, bg=BG, fg=TEXT2,
-                            font=("Segoe UI", 9, "bold"))
+            return tk.Label(frm, text=text.upper(), bg=BG, fg=TEXT2,
+                            font=("Segoe UI", 8, "bold"))
 
         nome_var  = tk.StringVar(value=rec["nome"])
         cpf_var   = tk.StringVar(value=rec["cpf"])
@@ -848,7 +874,7 @@ class BibliotecaApp:
 
     def _load_tree(self):
         self.tree.delete(*self.tree.get_children())
-        for idx, rec in self._filtered_records():
+        for posicao, (idx, rec) in enumerate(self._filtered_records()):
             try:
                 ld  = parse_date(rec["data_emprestimo"])
                 dev = rec.get("devolvido")
@@ -864,7 +890,7 @@ class BibliotecaApp:
                 try:    dev_str = format_date(parse_date(rec["data_devolucao"]))
                 except: dev_str = rec.get("data_devolucao") or "-"
 
-            tags = ("even" if idx % 2 == 0 else "odd",)
+            tags = ("even" if posicao % 2 == 0 else "odd",)
             if status == "Expirado":   tags = ("expirado",)
             elif status == "Devolvido": tags = ("devolvido",)
 
@@ -919,7 +945,8 @@ class BibliotecaApp:
         messagebox.showwarning(
             "Empréstimos expirados",
             f"{len(expired)} empréstimo(s) em atraso:\n\n" +
-            "\n".join(preview) + extra)
+            "\n".join(preview) + extra,
+            parent=self.root)
 
     def _is_expired_safe(self, rec):
         try:    return is_expired(parse_date(rec["data_emprestimo"]))

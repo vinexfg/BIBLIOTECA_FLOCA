@@ -10,7 +10,7 @@ def read_records():
     if not os.path.exists(DATA_FILE):
         return []
     records = []
-    with open(DATA_FILE, "r", newline="", encoding="utf-8") as f:
+    with open(DATA_FILE, "r", newline="", encoding="utf-8-sig") as f:
         reader = csv.DictReader(f)
         for row in reader:
             if not row:
@@ -37,7 +37,7 @@ def write_records(records):
         shutil.copy2(DATA_FILE, DATA_FILE + ".bak")
     fd, tmp_path = tempfile.mkstemp(dir=data_dir, suffix=".tmp")
     try:
-        with os.fdopen(fd, "w", newline="", encoding="utf-8") as f:
+        with os.fdopen(fd, "w", newline="", encoding="utf-8-sig") as f:
             writer = csv.DictWriter(
                 f,
                 fieldnames=[

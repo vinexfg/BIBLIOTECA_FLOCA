@@ -1,2 +1,2 @@
+# Necessário apenas para gerar o executável (build)
 pyinstaller>=6.0
-pytest>=7.0

@@ -22,4 +22,6 @@ Thumbs.db
 .DS_Store
 
 # Data files
+/data/config.json
+/data/*.bak
 /data/emprestimos.csv

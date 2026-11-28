@@ -1,0 +1,2 @@
+# Dependências de desenvolvimento e CI
+pytest>=7.0
