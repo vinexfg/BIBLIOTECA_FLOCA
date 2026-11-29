@@ -2,6 +2,10 @@
 
 ## 2026-11-28
 - Interface renovada: cabeçalho com logo e faixa em degradê, tabela mais legível.
+- Formulário compactado (data e ações na mesma linha) e busca/ações de devolução e exclusão levadas para a barra da lista, ganhando altura para a tabela.
+- Tabela sem moldura nativa, com realce da linha sob o mouse e scrollbar fina; status virou "Em aberto"/"Expirado"/"Devolvido" com bolinha colorida.
+- Aviso de atrasos virou selo clicável no topo (aplica o filtro Expirados) em vez da janela que travava a abertura; mensagem discreta no rodapé.
+- README com captura de tela atualizada e comando do PyInstaller incluindo o ícone.
 - Aviso de atraso virou um selo no cabeçalho, e o rodapé ganhou um cartão de devolvidos.
 - Formulário e busca reorganizados: botão "Hoje" ao lado da data, "Limpar campos" à direita e contador de resultados.
 - Mensagem discreta de confirmação no rodapé e novo estado vazio explicando o próximo passo.

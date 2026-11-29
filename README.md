@@ -12,14 +12,14 @@
 
 </div>
 
-![Tela do Biblioteca Floca](assets/screenshot.webp)
+![Tela do Biblioteca Floca](assets/screenshot.png)
 
 ## O que ele faz
 
 Um caderno de empréstimos que se organiza sozinho: você anota quem levou qual livro, e o app cuida de avisar o que está atrasado.
 
 - **Cadastro de empréstimo** com nome, CPF, telefone, livro e data — com máscara e validação de CPF (dígito verificador).
-- **Prazos automáticos**: passados os dias configurados, o empréstimo aparece como *Expirado* e o app avisa na abertura.
+- **Prazos automáticos**: passados os dias configurados, o empréstimo aparece como *Expirado*; o selo vermelho no topo e a mensagem no rodapé avisam quantos estão atrasados.
 - **Devolução em um clique**, com a data gravada no registro.
 - **Busca** por nome, CPF, telefone ou livro, com contador de quantos registros estão visíveis, e **filtros** por Em aberto, Expirados e Devolvidos.
 - **Resumo sempre à vista**: quantos empréstimos existem, quantos estão em aberto, quantos expiraram e quantos já foram devolvidos.
@@ -91,7 +91,7 @@ python src/biblioteca_tk.py
 
 ```bash
 pip install -r requirements.txt
-python -m PyInstaller -F -w -n registro_bibliotecario src/biblioteca_tk.py
+python -m PyInstaller -F -w -n registro_bibliotecario --icon assets/logo_floca.ico src/biblioteca_tk.py
 ```
 
 O executável sai em `dist/registro_bibliotecario.exe`; a pasta `data/` é criada ao lado dele.
