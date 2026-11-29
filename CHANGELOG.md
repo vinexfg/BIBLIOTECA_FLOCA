@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-11-29
+- Renovar empréstimo (+dias do prazo), importar CSV, geometria da janela persistente, desfazer devolução na edição e rotação de até 5 backups.
+
 ## 2026-11-28
 - Interface renovada: cabeçalho com logo e faixa em degradê, tabela mais legível.
 - Formulário compactado (data e ações na mesma linha) e busca/ações de devolução e exclusão levadas para a barra da lista, ganhando altura para a tabela.

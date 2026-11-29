@@ -20,6 +20,11 @@ Um caderno de empréstimos que se organiza sozinho: você anota quem levou qual 
 
 - **Cadastro de empréstimo** com nome, CPF, telefone, livro e data — com máscara e validação de CPF (dígito verificador).
 - **Prazos automáticos**: passados os dias configurados, o empréstimo aparece como *Expirado*; o selo vermelho no topo e a mensagem no rodapé avisam quantos estão atrasados.
+- **Renovar**: estende o prazo de um empréstimo em aberto (+dias configurados).
+- **Importar CSV**: migra empréstimos de planilha, validando CPF/data.
+- **Janela**: lembra tamanho e posição entre execuções.
+- **Devolução**: pode ser desfeita na edição.
+- **Backups**: mantém até 5 cópias rotacionadas (`.bak`, `.bak.1` ...).
 - **Devolução em um clique**, com a data gravada no registro.
 - **Busca** por nome, CPF, telefone ou livro, com contador de quantos registros estão visíveis, e **filtros** por Em aberto, Expirados e Devolvidos.
 - **Resumo sempre à vista**: quantos empréstimos existem, quantos estão em aberto, quantos expiraram e quantos já foram devolvidos.
