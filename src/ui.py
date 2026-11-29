@@ -1,5 +1,5 @@
 import os
-from datetime import date
+from datetime import date, timedelta
 import tkinter as tk
 from tkinter import ttk, messagebox, filedialog
 import tkinter.font as tkfont
@@ -436,12 +436,28 @@ class BibliotecaApp:
         self._build_ui()
         self._bind_shortcuts()
         self._center_window()
+        self.root.protocol("WM_DELETE_WINDOW", self._on_close)
         self._set_icon()
         self._set_initial_focus()
         self._load_tree()
         self._notify_expired()
 
+    def _on_close(self):
+        try:
+            cfg.save_geometry(self.root.geometry())
+        except Exception:
+            pass
+        self.root.destroy()
+
     def _center_window(self):
+        import re
+        geom = cfg.get_geometry()
+        if geom and re.fullmatch(r"\d+x\d+[+-]\d+[+-]\d+", geom):
+            try:
+                self.root.geometry(geom)
+                return
+            except tk.TclError:
+                pass
         self.root.update_idletasks()
         w, h = 1180, 820
         sw = self.root.winfo_screenwidth()
@@ -548,6 +564,7 @@ class BibliotecaApp:
 
         btn_cfg = [
             ("Recarregar",    self.reload_records, "F5"),
+            ("Importar",      self._import,        None),
             ("Exportar",      self._export,        None),
             ("Configurações", self._open_config,   None),
         ]
@@ -683,6 +700,15 @@ class BibliotecaApp:
 
         acoes = tk.Frame(toolbar, bg=SURFACE)
         acoes.pack(side="right")
+
+        b_ren = RoundedButton(acoes, text="Renovar",
+                              command=self.renew_loan,
+                              bg=SURFACE, fg=ACCENT, hover_bg=ACCENT_L,
+                              hover_fg=ACCENT_H, border="#bfe0d8",
+                              radius=7, font_spec=("Segoe UI", 9),
+                              pad_x=12, pad_y=6)
+        b_ren.pack(side="right", padx=(0, 8))
+        Tooltip(b_ren, "Renovar o empréstimo selecionado (+dias do prazo)")
 
         b_del = RoundedButton(acoes, text="Deletar",
                               command=self.delete_record,
@@ -951,6 +977,13 @@ class BibliotecaApp:
         FocusEntry(frm, textvariable=data_var, width=14).grid(
             row=5, column=0, sticky="w", pady=(0, 12))
 
+        dev_var = tk.BooleanVar(value=bool(rec.get("devolvido")))
+        dev_chk = tk.Checkbutton(frm, text="Devolvido", variable=dev_var,
+                                 bg=BG, fg=TEXT, font=("Segoe UI", 9),
+                                 selectcolor=SURFACE, activebackground=BG,
+                                 cursor="hand2")
+        dev_chk.grid(row=5, column=1, sticky="w", pady=(0, 12))
+
         def _save():
             nome     = nome_var.get().strip()
             cpf      = cpf_var.get().strip()
@@ -975,6 +1008,12 @@ class BibliotecaApp:
             rec["telefone"]        = telefone
             rec["livro"]           = livro
             rec["data_emprestimo"] = data_emp
+            rec["devolvido"] = bool(dev_var.get())
+            if rec["devolvido"]:
+                if not rec.get("data_devolucao"):
+                    rec["data_devolucao"] = format_date(date.today())
+            else:
+                rec["data_devolucao"] = ""
             if not self._persistir():
                 rec.update(anteriores)
                 return
@@ -1289,6 +1328,33 @@ class BibliotecaApp:
         self._load_tree()
         self._flash_status(f"Devolução de {rec['nome']} registrada.")
 
+    def renew_loan(self):
+        sel = self.tree.selection()
+        if not sel:
+            messagebox.showinfo("Info", "Selecione um registro.")
+            return
+        idx = int(sel[0])
+        if not (0 <= idx < len(self.records)):
+            return
+        rec = self.records[idx]
+        if rec.get("devolvido"):
+            messagebox.showinfo("Info",
+                                "Empréstimo já devolvido; não é possível renovar.")
+            return
+        try:
+            ld = parse_date(rec["data_emprestimo"])
+        except ValueError:
+            messagebox.showerror("Erro", "Data de empréstimo inválida.")
+            return
+        anterior = rec["data_emprestimo"]
+        rec["data_emprestimo"] = format_date(ld + timedelta(days=cfg.EXP_DAYS))
+        if not self._persistir():
+            rec["data_emprestimo"] = anterior
+            self._load_tree()
+            return
+        self._load_tree()
+        self._flash_status(f"Empréstimo de {rec['nome']} renovado.")
+
     # ── Busca e filtros ───────────────────────────────────────────────────────
 
     def _filtered_records(self):
@@ -1406,6 +1472,71 @@ class BibliotecaApp:
                     f.write("-" * 40 + "\n")
         self._flash_status("Relatório exportado.")
         messagebox.showinfo("Exportado", f"Arquivo salvo:\n{path}")
+
+    def _import(self):
+        path = filedialog.askopenfilename(
+            title="Importar empréstimos", filetypes=[("CSV", "*.csv")],
+            parent=self.root)
+        if not path:
+            return
+        import csv as _csv
+        adicionados = 0
+        ignorados = 0
+        try:
+            with open(path, "r", newline="", encoding="utf-8-sig") as f:
+                reader = _csv.DictReader(f)
+                for row in reader:
+                    if not row:
+                        continue
+                    cpf = (row.get("cpf") or "").strip()
+                    if not validate_cpf(cpf):
+                        ignorados += 1
+                        continue
+                    try:
+                        data_emp = format_date(
+                            parse_date((row.get("data_emprestimo") or "").strip()))
+                    except ValueError:
+                        ignorados += 1
+                        continue
+                    rec = {
+                        "nome": (row.get("nome") or "").strip(),
+                        "cpf": cpf,
+                        "telefone": (row.get("telefone") or "").strip(),
+                        "livro": (row.get("livro") or "").strip(),
+                        "data_emprestimo": data_emp,
+                        "devolvido": (row.get("devolvido") or "").strip().lower()
+                                     in {"1", "true", "sim", "yes"},
+                        "data_devolucao": (row.get("data_devolucao") or "").strip(),
+                    }
+                    if not all([rec["nome"], rec["cpf"], rec["telefone"],
+                                rec["livro"]]):
+                        ignorados += 1
+                        continue
+                    if any(r["cpf"] == rec["cpf"] and
+                           r["data_emprestimo"] == rec["data_emprestimo"] and
+                           r["livro"] == rec["livro"] for r in self.records):
+                        ignorados += 1
+                        continue
+                    self.records.append(rec)
+                    adicionados += 1
+            if adicionados:
+                if not self._persistir():
+                    del self.records[-adicionados:]
+                    self._load_tree()
+                    return
+                self._load_tree()
+            messagebox.showinfo(
+                "Importação",
+                f"{adicionados} empréstimo(s) importado(s).\n"
+                f"{ignorados} linha(s) ignorada(s).",
+                parent=self.root)
+            if adicionados:
+                self._flash_status(f"{adicionados} empréstimo(s) importado(s).")
+        except OSError as exc:
+            messagebox.showerror(
+                "Não foi possível importar",
+                f"O arquivo não foi lido.\n\nDetalhe: {exc}",
+                parent=self.root)
 
     def _compute_status_days(self, rec):
         try:

@@ -35,8 +35,22 @@ _settings = _load_settings()
 EXP_DAYS = int(_settings.get("exp_days", 15))
 
 
+def _save_settings(patch):
+    settings = _load_settings()
+    settings.update(patch)
+    with open(_CONFIG_FILE, "w", encoding="utf-8") as f:
+        json.dump(settings, f)
+
+
 def save_settings(exp_days):
     global EXP_DAYS
     EXP_DAYS = int(exp_days)
-    with open(_CONFIG_FILE, "w", encoding="utf-8") as f:
-        json.dump({"exp_days": EXP_DAYS}, f)
+    _save_settings({"exp_days": EXP_DAYS})
+
+
+def get_geometry():
+    return _load_settings().get("geometry")
+
+
+def save_geometry(geometry):
+    _save_settings({"geometry": geometry})

@@ -6,6 +6,26 @@ import tempfile
 from config import DATA_FILE
 
 
+def _rotacionar_backup(data_file):
+    """Mantém até 5 cópias: .bak (mais recente) ... .bak.4 (mais antiga)."""
+    base = data_file + ".bak"
+    # remove a cópia mais antiga
+    mais_antigo = base + ".4"
+    if os.path.exists(mais_antigo):
+        os.remove(mais_antigo)
+    # desloca .3 -> .4, .2 -> .3, .1 -> .2
+    for i in (3, 2, 1):
+        origem = base + f".{i}"
+        if os.path.exists(origem):
+            os.replace(origem, base + f".{i + 1}")
+    # .bak atual vira .bak.1
+    if os.path.exists(base):
+        os.replace(base, base + ".1")
+    # nova cópia do arquivo atual
+    if os.path.exists(data_file):
+        shutil.copy2(data_file, base)
+
+
 def read_records():
     if not os.path.exists(DATA_FILE):
         return []
@@ -34,7 +54,7 @@ def read_records():
 def write_records(records):
     data_dir = os.path.dirname(DATA_FILE)
     if os.path.exists(DATA_FILE):
-        shutil.copy2(DATA_FILE, DATA_FILE + ".bak")
+        _rotacionar_backup(DATA_FILE)
     fd, tmp_path = tempfile.mkstemp(dir=data_dir, suffix=".tmp")
     try:
         with os.fdopen(fd, "w", newline="", encoding="utf-8-sig") as f:
